@@ -1,0 +1,3270 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Tanyasi Gazdaságirányító Rendszer</title>
+  <style>
+    :root {
+      --bg: #f4f6f3;
+      --surface: #ffffff;
+      --surface-alt: #f8faf7;
+      --border: #d7dfd5;
+      --text: #1d2921;
+      --muted: #5a6b5f;
+      --green-dark: #254732;
+      --green: #3b6e4c;
+      --green-light: #e8f2eb;
+      --terra: #9e472a;
+      --terra-light: #faeee9;
+      --amber: #9a6318;
+      --amber-light: #fdf4e3;
+      --plum: #6d3647;
+      --plum-light: #f6ecef;
+      --slate: #2c4657;
+      --blue: #235789;
+      --blue-light: #eaf2fa;
+      --red: #b42318;
+      --red-light: #fef3f2;
+      --radius: 10px;
+      --shadow: 0 2px 8px rgba(29, 41, 33, 0.06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 48px;
+    }
+    header {
+      background: linear-gradient(135deg, var(--green-dark), var(--green));
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.14);
+    }
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: 0.2px;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      opacity: 0.86;
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .sync-pill {
+      border: 1px solid rgba(255,255,255,0.35);
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+    .sync-pill:hover { background: rgba(255,255,255,0.24); }
+    .sync-pill.connected { background: #1d6f42; border-color: #86efac; }
+    .sync-pill.saving { background: #92400e; border-color: #fde68a; }
+    .sync-pill.error { background: #991b1b; border-color: #fca5a5; }
+
+    nav.tabs {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      white-space: nowrap;
+      padding: 0 12px;
+    }
+    .tabs-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      gap: 4px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { color: var(--text); background: var(--surface-alt); }
+    .tab-btn.active {
+      color: var(--green-dark);
+      border-bottom-color: var(--green);
+    }
+
+    main {
+      max-width: 1320px;
+      margin: 16px auto;
+      padding: 0 12px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .year-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-left: 4px solid var(--slate);
+    }
+    .year-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+    .year-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.85rem;
+    }
+    .year-stepper strong {
+      font-size: 0.96rem;
+      min-width: 42px;
+      text-align: center;
+      color: var(--green-dark);
+    }
+    .step-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step-btn:hover { background: var(--green-light); border-color: var(--green); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      border-left: 4px solid var(--green);
+    }
+    .kpi-card.terra { border-left-color: var(--terra); }
+    .kpi-card.amber { border-left-color: var(--amber); }
+    .kpi-card.plum { border-left-color: var(--plum); }
+    .kpi-card.blue { border-left-color: var(--blue); }
+    .kpi-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .kpi-val {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin: 4px 0 2px;
+      color: var(--text);
+    }
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-header h2 {
+      margin: 0;
+      font-size: 1.02rem;
+      color: var(--green-dark);
+    }
+    .sub-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .sub-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sub-btn.active {
+      background: var(--green-dark);
+      color: #fff;
+      border-color: var(--green-dark);
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn-primary {
+      background: var(--green);
+      color: #fff;
+      border-color: var(--green);
+    }
+    .btn-primary:hover { background: var(--green-dark); }
+    .btn-amber {
+      background: var(--amber);
+      color: #fff;
+      border-color: var(--amber);
+    }
+    .btn-amber:hover { background: #7c4f12; }
+    .btn-sm {
+      padding: 4px 8px;
+      font-size: 0.78rem;
+    }
+    .btn-danger {
+      color: var(--red);
+      border-color: #fecaca;
+      background: var(--red-light);
+      padding: 4px 8px;
+      font-size: 0.78rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      min-width: 680px;
+    }
+    th {
+      background: var(--slate);
+      color: #fff;
+      font-weight: 600;
+      text-align: left;
+      padding: 8px 9px;
+      white-space: nowrap;
+    }
+    td {
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    tr:nth-child(even) td { background: var(--surface-alt); }
+    tr.total-row td {
+      background: #e7ede8;
+      font-weight: 700;
+      border-top: 2px solid var(--green-dark);
+    }
+    input[type="text"], input[type="number"], input[type="date"], select, textarea {
+      width: 100%;
+      padding: 5px 7px;
+      border: 1px solid #cbd5ce;
+      border-radius: 5px;
+      font-size: 0.84rem;
+      background: #fffef5;
+      color: var(--text);
+      font-family: inherit;
+    }
+    input[type="number"] { text-align: right; min-width: 68px; }
+    input[type="date"] { min-width: 124px; }
+    select { min-width: 118px; }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--green);
+      background: #fff;
+    }
+
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .center { text-align: center; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .badge-warn { background: #fef3c7; color: #92400e; }
+    .badge-crit { background: #fee2e2; color: #991b1b; }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+
+    .basket-grid, .archive-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 14px;
+    }
+    .basket-card, .archive-card {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 13px;
+      background: var(--surface-alt);
+    }
+    .archive-card {
+      background: var(--surface);
+      border-top: 4px solid var(--slate);
+    }
+    .basket-item-row {
+      display: grid;
+      grid-template-columns: 1fr 78px 32px;
+      gap: 6px;
+      margin-bottom: 6px;
+      align-items: center;
+    }
+    .col-manager {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .col-chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .col-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+    }
+    .col-chip button {
+      border: none;
+      background: var(--red-light);
+      color: var(--red);
+      border-radius: 50%;
+      width: 19px;
+      height: 19px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.72rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .inline-add-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .inline-add-form input, .inline-add-form select {
+      width: auto;
+      flex: 1 1 130px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e2e8e4;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--plum);
+      border-radius: 999px;
+    }
+
+    .stat-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .stat-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 10px;
+    }
+    .stat-box small { display: block; font-size: 0.74rem; color: var(--muted); }
+    .stat-box strong { font-size: 0.96rem; color: var(--text); }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 18, 0.55);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: 12px;
+      max-width: 620px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+    }
+    .modal h3 { margin: 0 0 8px; color: var(--green-dark); }
+    .code-box {
+      background: #1e2923;
+      color: #e2f1e7;
+      padding: 10px;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.76rem;
+      max-height: 180px;
+      overflow: auto;
+      white-space: pre;
+      margin: 8px 0;
+    }
+    .status-msg {
+      padding: 9px 12px;
+      border-radius: 7px;
+      font-size: 0.84rem;
+      margin-top: 10px;
+      display: none;
+    }
+    .status-msg.show { display: block; }
+    .status-msg.ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .status-msg.err { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .hint { font-size: 0.8rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h1>🏡 Tanyasi Gazdaságirányító Rendszer</h1>
+      <p>Állattenyésztés • Kertészet • Feldolgozás • Értékesítés • Archívum • Google Szinkron</p>
+    </div>
+    <div class="header-actions">
+      <button id="syncPill" class="sync-pill" onclick="openCloudModal()">⚪ Helyi mód (Felhő beállítás)</button>
+      <button class="sync-pill" onclick="manualPull()" title="Friss adatok letöltése a Google Táblázatból">🔄 Frissítés</button>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <div class="tabs-inner">
+    <button class="tab-btn active" data-tab="dash" onclick="switchTab('dash')">📊 Áttekintés</button>
+    <button class="tab-btn" data-tab="livestock" onclick="switchTab('livestock')">🐄 Állattenyésztés</button>
+    <button class="tab-btn" data-tab="garden" onclick="switchTab('garden')">🌱 Kertészet (52 ágyás)</button>
+    <button class="tab-btn" data-tab="processing" onclick="switchTab('processing')">🧀 Feldolgozás</button>
+    <button class="tab-btn" data-tab="sales" onclick="switchTab('sales')">🛒 Értékesítés</button>
+    <button class="tab-btn" data-tab="archive" onclick="switchTab('archive')">🗄️ Archívum</button>
+    <button class="tab-btn" data-tab="backup" onclick="switchTab('backup')">💾 Mentés & Felhő</button>
+  </div>
+</nav>
+
+<main>
+  <!-- TAB 1: DASHBOARD -->
+  <section id="tab-dash" class="tab-panel active">
+    <div id="yearBarContainer"></div>
+    <div class="kpi-grid" id="dashKpis"></div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 id="dashFeedTitle">🌾 Éves takarmányigény és aktuális raktárkészlet</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr id="dashFeedHead"></tr>
+          </thead>
+          <tbody id="dashFeedBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>🧀 Érlelés alatt lévő és eladható késztermékek</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tételszám</th>
+              <th>Dátum</th>
+              <th>Késztermék</th>
+              <th class="num">Előállított</th>
+              <th class="num">Eladva</th>
+              <th class="num">Aktuális raktár</th>
+              <th class="num">Kihozatal</th>
+              <th class="center">Státusz</th>
+              <th>Megjegyzés</th>
+            </tr>
+          </thead>
+          <tbody id="dashProcBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: LIVESTOCK -->
+  <section id="tab-livestock" class="tab-panel">
+    <div class="sub-tabs">
+      <button class="sub-btn active" id="subBtnActiveYear" data-sub="ls-active" onclick="switchSub('livestock','ls-active')">🐄 Aktuális év</button>
+      <button class="sub-btn" id="subBtnPlanYear" data-sub="ls-plan" onclick="switchSub('livestock','ls-plan')">📅 Tervező év</button>
+      <button class="sub-btn" data-sub="ls-recipes" onclick="switchSub('livestock','ls-recipes')">⚖️ 100 kg-os Abrakreceptek</button>
+      <button class="sub-btn" data-sub="ls-inv" onclick="switchSub('livestock','ls-inv')">🌾 Termény Leltár & Beszerzés</button>
+      <button class="sub-btn" data-sub="ls-prod" onclick="switchSub('livestock','ls-prod')">🥛 Napi Termelés</button>
+    </div>
+
+    <div id="ls-active" class="sub-panel"></div>
+    <div id="ls-plan" class="sub-panel" style="display:none;"></div>
+    <div id="ls-recipes" class="sub-panel" style="display:none;"></div>
+    <div id="ls-inv" class="sub-panel" style="display:none;"></div>
+    <div id="ls-prod" class="sub-panel" style="display:none;"></div>
+  </section>
+
+  <!-- TAB 3: GARDEN -->
+  <section id="tab-garden" class="tab-panel">
+    <div class="sub-tabs">
+      <button class="sub-btn active" data-sub="gd-plan" onclick="switchSub('garden','gd-plan')">🗺️ 52 Ágyásos Vetésterv</button>
+      <button class="sub-btn" data-sub="gd-log" onclick="switchSub('garden','gd-log')">🛠️ Ágyás Munka- és Inputnapló</button>
+      <button class="sub-btn" data-sub="gd-inv" onclick="switchSub('garden','gd-inv')">📦 Kertészeti Leltár & Beszerzés</button>
+      <button class="sub-btn" data-sub="gd-harv" onclick="switchSub('garden','gd-harv')">🧺 Szüreti Napló</button>
+    </div>
+
+    <div id="gd-plan" class="sub-panel"></div>
+    <div id="gd-log" class="sub-panel" style="display:none;"></div>
+    <div id="gd-inv" class="sub-panel" style="display:none;"></div>
+    <div id="gd-harv" class="sub-panel" style="display:none;"></div>
+  </section>
+
+  <!-- TAB 4: PROCESSING -->
+  <section id="tab-processing" class="tab-panel">
+    <div class="sub-tabs">
+      <button class="sub-btn active" data-sub="pr-batch" onclick="switchSub('processing','pr-batch')">🧀 Gyártás & Alapanyag-mérleg</button>
+      <button class="sub-btn" data-sub="pr-log" onclick="switchSub('processing','pr-log')">🛠️ Feldolgozási Munka & Input</button>
+      <button class="sub-btn" data-sub="pr-inv" onclick="switchSub('processing','pr-inv')">📦 Feldolgozási Leltár & Beszerzés</button>
+    </div>
+
+    <div id="pr-batch" class="sub-panel"></div>
+    <div id="pr-log" class="sub-panel" style="display:none;"></div>
+    <div id="pr-inv" class="sub-panel" style="display:none;"></div>
+  </section>
+
+  <!-- TAB 5: SALES -->
+  <section id="tab-sales" class="tab-panel">
+    <div class="sub-tabs">
+      <button class="sub-btn active" data-sub="sl-log" onclick="switchSub('sales','sl-log')">🧾 Értékesítési Napló & Készletek</button>
+      <button class="sub-btn" data-sub="sl-baskets" onclick="switchSub('sales','sl-baskets')">🧺 Tanyasi Kosarak Összeállítása</button>
+    </div>
+
+    <div id="sl-log" class="sub-panel"></div>
+    <div id="sl-baskets" class="sub-panel" style="display:none;"></div>
+  </section>
+
+  <!-- TAB 6: ARCHIVE -->
+  <section id="tab-archive" class="tab-panel">
+    <div id="archiveContent"></div>
+  </section>
+
+  <!-- TAB 7: BACKUP & CLOUD -->
+  <section id="tab-backup" class="tab-panel">
+    <div class="card">
+      <div class="card-header">
+        <h2>☁️ Automatikus szinkronizálás Google Táblázattal</h2>
+      </div>
+      <p class="hint">Ha beállítod a Google Apps Script webcímedet, minden módosítás 1,5 másodpercen belül automatikusan elmentődik a Google Táblázatodba, és minden telefonodon/gépeden ugyanazt látod.</p>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <button class="btn btn-primary" onclick="openCloudModal()">⚙️ Google Táblázat link megadása / tesztelése</button>
+        <button class="btn" onclick="copyScriptCode()">📋 Apps Script kód másolása</button>
+        <button class="btn" onclick="copyShareLink()">🔗 Megosztható link másolása (másik telefonra)</button>
+      </div>
+      <div id="backupCloudInfo" class="hint"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>💾 Helyi JSON biztonsági mentés és visszaállítás</h2>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button class="btn" onclick="exportJson()">📥 Teljes adatbázis letöltése (.json)</button>
+        <label class="btn" style="cursor:pointer;">
+          📤 Mentés visszatöltése (.json)
+          <input type="file" accept=".json" style="display:none;" onchange="importJson(event)" />
+        </label>
+        <button class="btn btn-danger" onclick="resetDefaults()">⚠️ Alapértelmezett mintaadatok visszaállítása</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- CLOUD SETTINGS MODAL -->
+<div id="cloudModal" class="modal-backdrop" onclick="if(event.target===this) closeCloudModal()">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <h3>☁️ Google Táblázat Felhő Szinkron Beállítása</h3>
+      <button class="btn" onclick="closeCloudModal()">✕</button>
+    </div>
+    <p class="hint">1. Nyiss egy üres Google Táblázatot (<b>sheets.new</b>) → <b>Bővítmények → Apps Script</b>.<br>
+    2. Másold be az alábbi kódot, mentsd el, majd: <b>Közzététel → Új közzététel → Webalkalmazás → Hozzáférés: Bárki</b>.<br>
+    3. A kapott <b>.../exec</b> linket illeszd be ide:</p>
+
+    <label style="font-size:0.84rem; font-weight:700; display:block; margin:10px 0 4px;">Google Apps Script Webalkalmazás URL (/exec):</label>
+    <input type="text" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+
+    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
+      <button class="btn btn-primary" onclick="saveAndTestCloud()">💾 Mentés és kapcsolat tesztelése</button>
+      <button class="btn" onclick="copyScriptCode()">📋 Apps Script kód másolása</button>
+      <button class="btn btn-danger" onclick="disconnectCloud()">Leválasztás</button>
+    </div>
+
+    <div id="modalStatus" class="status-msg"></div>
+
+    <details style="margin-top:14px;">
+      <summary style="cursor:pointer; font-size:0.84rem; font-weight:600; color:var(--green-dark);">Apps Script kód megtekintése</summary>
+      <div class="code-box" id="appsScriptCodeBox"></div>
+    </details>
+  </div>
+</div>
+
+<script>
+const APPS_SCRIPT_SOURCE = `const SHEET_NAME = "TanyaAdatok";
+const CHUNK_SIZE = 40000;
+
+function getOrCreateSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.getSheets()[0];
+    sheet.setName(SHEET_NAME);
+  }
+  return sheet;
+}
+
+function doGet() {
+  const sheet = getOrCreateSheet();
+  const lastRow = sheet.getLastRow();
+  let jsonStr = "{}";
+
+  if (lastRow >= 1) {
+    const values = sheet.getRange(1, 1, lastRow, 1).getValues();
+    const joined = values.map(r => String(r[0] || "")).join("");
+    if (joined) jsonStr = joined;
+  }
+
+  return ContentService
+    .createTextOutput(jsonStr)
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  try {
+    const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : "{}";
+    const sheet = getOrCreateSheet();
+    sheet.clearContents();
+
+    const chunks = [];
+    for (let i = 0; i < raw.length; i += CHUNK_SIZE) {
+      chunks.push([raw.substring(i, i + CHUNK_SIZE)]);
+    }
+    if (chunks.length === 0) chunks.push(["{}"]);
+
+    const range = sheet.getRange(1, 1, chunks.length, 1);
+    range.setNumberFormat("@");
+    range.setValues(chunks);
+
+    sheet.getRange("B1").setValue("Utolsó mentés:");
+    sheet.getRange("C1").setValue(new Date());
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: "ok", updatedAt: new Date().toISOString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: "error", message: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
+
+document.getElementById("appsScriptCodeBox").textContent = APPS_SCRIPT_SOURCE;
+
+const CORE_INGREDIENTS = [
+  "Kukorica", "Árpa", "Búza", "Borsó", "Napraforgódara",
+  "CGF (kukoricaglutén)", "Búzakorpa", "Szójadara", "Premix / Ásványi",
+  "Lucernaszéna (szálas)", "Réti széna (szálas)"
+];
+
+const SPECIES_STAGES = {
+  "Szarvasmarha": {
+    "Tejelő": "MARHA_CGF",
+    "Szárazon álló": "MARHA_KORPA",
+    "Borjú / Növendék": "MARHA_CGF",
+    "Hízó": "MARHA_CGF"
+  },
+  "Sertés": {
+    "Malac / Süldő": "SERTES_BORSO",
+    "Hízó": "SERTES_BORSO",
+    "Koca / Tenyészállat": "SERTES_SZOJA"
+  },
+  "Kecske": {
+    "Fejős / Tejelő": "KECSKE",
+    "Szárazon álló / Bak": "KECSKE",
+    "Gida / Növendék": "KECSKE",
+    "Felnőtt": "KECSKE"
+  },
+  "Baromfi": {
+    "Tojó / Felnőtt": "BAROMFI_TOJO",
+    "Csibe / Növendék": "BAROMFI_TOJO",
+    "Hízó (broiler / kacsa)": "BAROMFI_TOJO"
+  },
+  "Nyúl": {
+    "Felnőtt / Tenyész": "KECSKE",
+    "Növendék": "KECSKE"
+  },
+  "Ló / Póni": {
+    "Felnőtt": "MARHA_KORPA",
+    "Csikó / Növendék": "MARHA_KORPA"
+  },
+  "Egyéb": {
+    "Felnőtt": "KECSKE",
+    "Növendék": "KECSKE"
+  }
+};
+
+function getAutoRecipe(species, stage) {
+  const spMap = SPECIES_STAGES[species];
+  if (!spMap) return null;
+  if (spMap[stage]) return spMap[stage];
+  const firstStage = Object.keys(spMap)[0];
+  return firstStage ? spMap[firstStage] : null;
+}
+
+function getDefaultAnimalProdCols() {
+  return [
+    { key: "masni", label: "Masni (L)", unit: "L", rawCategory: "Nyers tehéntej" },
+    { key: "pantlika", label: "Pántlika (L)", unit: "L", rawCategory: "Nyers tehéntej" },
+    { key: "ujtehen", label: "Új tehén (L)", unit: "L", rawCategory: "Nyers tehéntej" },
+    { key: "kecske", label: "Kecsketej (L)", unit: "L", rawCategory: "Kecsketej" },
+    { key: "tyuktojas", label: "Tyúktojás (db)", unit: "db", rawCategory: "Tyúktojás" },
+    { key: "kacsatojas", label: "Kacsatojás (db)", unit: "db", rawCategory: "Kacsatojás" }
+  ];
+}
+
+function getDefaultState() {
+  const a26 = [
+    { species: "Szarvasmarha", name: "Tejelő tehenek (Masni, Pántlika)", stage: "Tejelő", count: 2, from: "2026-01-01", to: "2026-10-31", grain: 5.0, forage: 14.0, recipe: "MARHA_CGF" },
+    { species: "Szarvasmarha", name: "Szárazon álló tehenek", stage: "Szárazon álló", count: 2, from: "2026-11-01", to: "2026-12-31", grain: 1.5, forage: 13.0, recipe: "MARHA_KORPA" },
+    { species: "Szarvasmarha", name: "Új tehén + borjak / üsző", stage: "Borjú / Növendék", count: 3, from: "2026-01-01", to: "2026-12-31", grain: 2.5, forage: 8.0, recipe: "MARHA_CGF" },
+    { species: "Sertés", name: "Hízó sertések (1. turnus)", stage: "Hízó", count: 4, from: "2026-01-01", to: "2026-08-31", grain: 2.8, forage: 0, recipe: "SERTES_BORSO" },
+    { species: "Sertés", name: "Malac / Süldő (2. turnus)", stage: "Malac / Süldő", count: 4, from: "2026-09-01", to: "2026-12-31", grain: 1.6, forage: 0, recipe: "SERTES_BORSO" },
+    { species: "Kecske", name: "Fejős / legelő kecskék", stage: "Fejős / Tejelő", count: 4, from: "2026-01-01", to: "2026-12-31", grain: 0.5, forage: 2.2, recipe: "KECSKE" },
+    { species: "Baromfi", name: "Tyúkok és kacsák (vegyes)", stage: "Tojó / Felnőtt", count: 100, from: "2026-01-01", to: "2026-12-31", grain: 0.13, forage: 0, recipe: "BAROMFI_TOJO" }
+  ];
+  const a27 = [
+    { species: "Szarvasmarha", name: "Tejelő tehenek (3 fejős)", stage: "Tejelő", count: 3, from: "2027-01-01", to: "2027-10-31", grain: 5.0, forage: 14.0, recipe: "MARHA_CGF" },
+    { species: "Szarvasmarha", name: "Szárazon álló tehenek", stage: "Szárazon álló", count: 3, from: "2027-11-01", to: "2027-12-31", grain: 1.5, forage: 13.0, recipe: "MARHA_KORPA" },
+    { species: "Szarvasmarha", name: "Borjak / Növendék", stage: "Borjú / Növendék", count: 3, from: "2027-01-01", to: "2027-12-31", grain: 2.5, forage: 8.0, recipe: "MARHA_CGF" },
+    { species: "Sertés", name: "Hízó sertések", stage: "Hízó", count: 4, from: "2027-01-01", to: "2027-12-31", grain: 2.4, forage: 0, recipe: "SERTES_BORSO" },
+    { species: "Kecske", name: "Fejős / legelő kecskék", stage: "Fejős / Tejelő", count: 4, from: "2027-01-01", to: "2027-12-31", grain: 0.5, forage: 2.2, recipe: "KECSKE" },
+    { species: "Baromfi", name: "Tyúkok és kacsák", stage: "Tojó / Felnőtt", count: 100, from: "2027-01-01", to: "2027-12-31", grain: 0.13, forage: 0, recipe: "BAROMFI_TOJO" }
+  ];
+  const defaultGarden2027 = [
+    { bed: "T1-01..06", area: "1. Terület (18×36m – 16m)", count: 6, len: 16, wid: 0.75, type: "Főkultúra", crop: "Paradicsom & koktélparadicsom", sow: "2027-05-10", harv: "2027-07-15", end: "2027-10-10", drip: 2, comp: 12 },
+    { bed: "T1-07..11", area: "1. Terület (18×36m – 16m)", count: 5, len: 16, wid: 0.75, type: "Főkultúra", crop: "Paprika & padlizsán", sow: "2027-05-15", harv: "2027-07-20", end: "2027-10-10", drip: 2, comp: 12 },
+    { bed: "T1-12..16", area: "1. Terület (18×36m – 16m)", count: 5, len: 16, wid: 0.75, type: "Főkultúra", crop: "Sárgarépa & petrezselyem", sow: "2027-03-20", harv: "2027-06-20", end: "2027-10-20", drip: 3, comp: 6 },
+    { bed: "T1-17..21", area: "1. Terület (18×36m – 16m)", count: 5, len: 16, wid: 0.75, type: "Főkultúra", crop: "Vöröshagyma & fokhagyma", sow: "2027-03-15", harv: "2027-07-10", end: "2027-07-25", drip: 3, comp: 8 },
+    { bed: "T1-17..21 (2.)", area: "1. Terület (18×36m – 16m)", count: 5, len: 16, wid: 0.75, type: "Másodvetemény", crop: "Spenót, sóska, őszi saláta, rukkola", sow: "2027-08-15", harv: "2027-09-25", end: "2027-11-20", drip: 3, comp: 6 },
+    { bed: "T1-22..27", area: "1. Terület (18×36m – 16m)", count: 6, len: 16, wid: 0.75, type: "Főkultúra", crop: "Káposzta, karfiol, karalábé, kelbimbó", sow: "2027-04-10", harv: "2027-06-25", end: "2027-10-30", drip: 2, comp: 12 },
+    { bed: "T2-01..08", area: "2. Terület (16×30m – 14m)", count: 8, len: 14, wid: 0.75, type: "Főkultúra", crop: "Zöldbab (bokor és futó kukoricával)", sow: "2027-05-05", harv: "2027-07-05", end: "2027-09-15", drip: 2, comp: 6 },
+    { bed: "T2-09..14", area: "2. Terület (16×30m – 14m)", count: 6, len: 14, wid: 0.75, type: "Főkultúra", crop: "Zöldborsó", sow: "2027-03-10", harv: "2027-05-25", end: "2027-06-20", drip: 2, comp: 5 },
+    { bed: "T2-09..14 (2.)", area: "2. Terület (16×30m – 14m)", count: 6, len: 14, wid: 0.75, type: "Másodvetemény", crop: "Cukkini & kapor", sow: "2027-06-25", harv: "2027-08-05", end: "2027-10-05", drip: 2, comp: 10 },
+    { bed: "T2-15..22", area: "2. Terület (16×30m – 14m)", count: 8, len: 14, wid: 0.75, type: "Főkultúra", crop: "Édesburgonya, sütőtök, dinnye", sow: "2027-05-15", harv: "2027-08-15", end: "2027-10-15", drip: 2, comp: 10 },
+    { bed: "T2-23..25", area: "2. Terület (16×30m – 14m)", count: 3, len: 14, wid: 0.75, type: "Főkultúra", crop: "Korai burgonya", sow: "2027-03-25", harv: "2027-06-20", end: "2027-07-05", drip: 2, comp: 10 },
+    { bed: "T2-23..25 (2.)", area: "2. Terület (16×30m – 14m)", count: 3, len: 14, wid: 0.75, type: "Másodvetemény", crop: "Cékla", sow: "2027-07-10", harv: "2027-09-25", end: "2027-11-05", drip: 3, comp: 6 }
+  ];
+
+  return {
+    updatedAt: new Date().toISOString(),
+    activeYear: 2026,
+    planYear: 2027,
+    gardenViewYear: 2027,
+    haySplitLucerne: 65,
+    recipes: [
+      { code: "MARHA_CGF", name: "Szarvasmarha (CGF-es)", pct: [42, 22, 10, 0, 10, 12, 0, 0, 4] },
+      { code: "MARHA_KORPA", name: "Szarvasmarha (Búzakorpás)", pct: [45, 20, 10, 0, 11, 0, 10, 0, 4] },
+      { code: "SERTES_BORSO", name: "Sertés (Szójamentes/Borsós)", pct: [35, 32, 12, 14, 4, 0, 0, 0, 3] },
+      { code: "SERTES_SZOJA", name: "Sertés (Szójás)", pct: [38, 32, 12, 0, 3, 0, 0, 12, 3] },
+      { code: "BAROMFI_TOJO", name: "Baromfi (Vegyes / Tojó)", pct: [45, 10, 22, 8, 8, 0, 0, 0, 7] },
+      { code: "KECSKE", name: "Kecske abrak", pct: [40, 35, 10, 5, 6, 0, 0, 0, 4] }
+    ],
+    animalsByYear: {
+      "2026": a26,
+      "2027": a27
+    },
+    archives: [],
+    feedStock: CORE_INGREDIENTS.map((name, idx) => ({
+      name,
+      unit: "kg",
+      opening: [1200, 900, 600, 350, 250, 300, 150, 0, 80, 4500, 2500][idx],
+      used: 0,
+      customNeed: 0,
+      coreIndex: idx
+    })),
+    feedPurchases: [
+      { date: "2026-10-15", item: "Kukorica", qty: 1000, unitPrice: 82, note: "Őszi betakarítás, helyi gazda" },
+      { date: "2026-11-04", item: "Árpa", qty: 500, unitPrice: 78, note: "Jászberény" },
+      { date: "2026-11-20", item: "CGF (kukoricaglutén)", qty: 400, unitPrice: 115, note: "Tehenekhez" },
+      { date: "2026-12-02", item: "Premix / Ásványi", qty: 50, unitPrice: 580, note: "Szarvasmarha + baromfi" }
+    ],
+    animalProdCols: getDefaultAnimalProdCols(),
+    animalProd: [
+      { date: "2026-12-01", masni: 16.5, pantlika: 14.0, ujtehen: 12.0, kecske: 2.5, tyuktojas: 28, kacsatojas: 6, note: "Reggeli + esti fejés" },
+      { date: "2026-12-02", masni: 17.0, pantlika: 14.5, ujtehen: 12.5, kecske: 2.5, tyuktojas: 31, kacsatojas: 5, note: "" },
+      { date: "2026-12-03", masni: 16.0, pantlika: 14.0, ujtehen: 13.0, kecske: 2.0, tyuktojas: 29, kacsatojas: 7, note: "" }
+    ],
+    gardenPlansByYear: {
+      "2027": defaultGarden2027
+    },
+    gardenLog: [
+      { date: "2026-11-15", bed: "T1-01..06", work: "Komposzthordás", hours: 2.5, item: "Komposzt", qty: 400, note: "Saját érett komposzt, őszi takarás" },
+      { date: "2026-11-18", bed: "T2-23..25", work: "Mulcsozás", hours: 1.5, item: "Szalma / Mulcs", qty: 3, note: "Mélymulcs előkészítés burgonyának" }
+    ],
+    gardenInv: [
+      { name: "Komposzt", unit: "L", opening: 4000, min: 1000, unitPrice: 0 },
+      { name: "Szalma / Mulcs", unit: "bála", opening: 25, min: 5, unitPrice: 1500 },
+      { name: "Istállótrágya", unit: "kg", opening: 2000, min: 500, unitPrice: 0 },
+      { name: "Palántaföld", unit: "L", opening: 200, min: 100, unitPrice: 45 },
+      { name: "Csepegtető szalag", unit: "m", opening: 1500, min: 500, unitPrice: 32 },
+      { name: "Vetőmag (csomag)", unit: "csomag", opening: 35, min: 10, unitPrice: 650 },
+      { name: "Bio növényvédő / Csalánlé", unit: "L", opening: 20, min: 5, unitPrice: 500 }
+    ],
+    gardenPurchases: [
+      { date: "2026-11-22", item: "Csepegtető szalag", qty: 500, unitPrice: 32, note: "Pótlás 2027-re" },
+      { date: "2026-12-01", item: "Vetőmag (csomag)", qty: 15, unitPrice: 650, note: "Tavaszi rendelés" }
+    ],
+    gardenHarvest: [
+      { date: "2026-07-15", crop: "Paradicsom", qty: 18.5, unit: "kg", note: "Nyári csúcsszüret" },
+      { date: "2026-09-20", crop: "Cékla", qty: 15.0, unit: "kg", note: "Őszi tárolási tétel" }
+    ],
+    processing: [
+      { batch: "FD-2026-001", date: "2026-11-20", cat: "Tejfeldolgozás", raw: "Nyers tehéntej", rawQty: 30, rawUnit: "L", prod: "Trappista sajt (félkemény)", prodQty: 3.1, prodUnit: "kg", status: "Érlelés alatt", stock: 3.1, note: "Pince 12°C, készre érés: 2026.12.20" },
+      { batch: "FD-2026-002", date: "2026-12-02", cat: "Tejfeldolgozás", raw: "Nyers tehéntej", rawQty: 25, rawUnit: "L", prod: "Füstölt parenyica", prodQty: 2.4, prodUnit: "kg", status: "Kész / Raktáron", stock: 2.4, note: "Bükkfa hideg füst, 6 tekercs" },
+      { batch: "FD-2026-003", date: "2026-12-04", cat: "Tejfeldolgozás", raw: "Nyers tehéntej", rawQty: 15, rawUnit: "L", prod: "Görög joghurt + kefir", prodQty: 12.0, prodUnit: "L", status: "Kész / Raktáron", stock: 12.0, note: "Heti kosár előfizetőknek" },
+      { batch: "FD-2026-004", date: "2026-11-28", cat: "Húsfeldolgozás", raw: "Sertéshús (vegyes)", rawQty: 20, rawUnit: "kg", prod: "Füstölt házi kolbász", prodQty: 14.5, prodUnit: "kg", status: "Érlelés alatt", stock: 14.5, note: "Szikkasztás + hideg füstölés" }
+    ],
+    procLog: [
+      { date: "2026-11-20", batch: "FD-2026-001", work: "Sajtkészítés & préselés", hours: 3.5, item: "Tejoltó (folyékony)", qty: 10, note: "30 L tej beoltása, sófürdő" },
+      { date: "2026-12-02", batch: "FD-2026-002", work: "Gyúrás & hideg füstölés", hours: 4.0, item: "Bükkfa fűrészpor", qty: 2, note: "Parenyica tekercselés és füstölés" }
+    ],
+    procInv: [
+      { name: "Tejoltó (folyékony)", unit: "ml", opening: 250, min: 50, unitPrice: 18 },
+      { name: "Sajtkultúra (mezofil/termofil)", unit: "tasak", opening: 12, min: 3, unitPrice: 1400 },
+      { name: "Parajdi / Sajtkészítő só", unit: "kg", opening: 25, min: 5, unitPrice: 280 },
+      { name: "Bükkfa fűrészpor", unit: "kg", opening: 30, min: 8, unitPrice: 350 },
+      { name: "Vákuumtasak / Sajtpapír", unit: "db", opening: 200, min: 50, unitPrice: 45 },
+      { name: "Joghurtos / Tejfölös pohár", unit: "db", opening: 150, min: 40, unitPrice: 55 },
+      { name: "Üveg + csavaros tető (720 ml)", unit: "db", opening: 80, min: 20, unitPrice: 190 },
+      { name: "Niimbot termékcímke tekercs", unit: "tekercs", opening: 6, min: 2, unitPrice: 1800 }
+    ],
+    procPurchases: [
+      { date: "2026-11-10", item: "Sajtkultúra (mezofil/termofil)", qty: 5, unitPrice: 1400, note: "Magyar Sajtkészítők" },
+      { date: "2026-11-25", item: "Joghurtos / Tejfölös pohár", qty: 100, unitPrice: 55, note: "Csomagolóanyag" }
+    ],
+    productPrices: {
+      "Nyers tehéntej": 550,
+      "Kecsketej": 900,
+      "Tyúktojás": 110,
+      "Kacsatojás": 150,
+      "Trappista sajt (félkemény)": 4800,
+      "Füstölt parenyica": 5400,
+      "Görög joghurt + kefir": 1400,
+      "Füstölt házi kolbász": 5200
+    },
+    basketTemplates: [
+      {
+        name: "Kis tanyasi csomag",
+        price: 6500,
+        items: [
+          { product: "Nyers tehéntej", qty: 2 },
+          { product: "Görög joghurt + kefir", qty: 1 },
+          { product: "Füstölt parenyica", qty: 0.4 },
+          { product: "Tyúktojás", qty: 10 }
+        ]
+      },
+      {
+        name: "Nagy tanyasi csomag",
+        price: 11800,
+        items: [
+          { product: "Nyers tehéntej", qty: 4 },
+          { product: "Görög joghurt + kefir", qty: 2 },
+          { product: "Füstölt parenyica", qty: 0.8 },
+          { product: "Tyúktojás", qty: 20 }
+        ]
+      }
+    ],
+    sales: [
+      { date: "2026-12-05", customer: "1. Előfizető (Heti kosár)", type: "Kosár / Csomag", item: "Kis tanyasi csomag", details: "2 Nyers tehéntej, 1 Görög joghurt + kefir, 0.4 Füstölt parenyica, 10 Tyúktojás", qty: 1, unitPrice: 6500, status: "Fizetve" },
+      { date: "2026-12-06", customer: "Helyi vásárló", type: "Egyedi termék", item: "Füstölt parenyica", details: "2 tekercs füstölt parenyica", qty: 0.8, unitPrice: 5400, status: "Fizetve" }
+    ]
+  };
+}
+
+function isValidRemoteState(obj) {
+  return obj && (obj.animalsByYear || obj.animals2026);
+}
+
+function shiftDateYear(dateStr, deltaYears) {
+  if (!dateStr || typeof dateStr !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return dateStr || "";
+  const y = parseInt(dateStr.slice(0, 4), 10) + deltaYears;
+  return String(y) + dateStr.slice(4);
+}
+
+function cloneLivestockForYear(sourceList, targetYear) {
+  const yrStr = String(targetYear);
+  return (sourceList || []).map(row => {
+    const copy = Object.assign({}, row);
+    if (copy.from && /^\d{4}-\d{2}-\d{2}$/.test(copy.from)) copy.from = yrStr + copy.from.slice(4);
+    else copy.from = `${yrStr}-01-01`;
+    if (copy.to && /^\d{4}-\d{2}-\d{2}$/.test(copy.to)) copy.to = yrStr + copy.to.slice(4);
+    else copy.to = `${yrStr}-12-31`;
+    return copy;
+  });
+}
+
+function cloneGardenForYear(sourceList, targetYear) {
+  const yrStr = String(targetYear);
+  return (sourceList || []).map(g => {
+    const copy = Object.assign({}, g);
+    ["sow", "harv", "end"].forEach(k => {
+      if (copy[k] && /^\d{4}-\d{2}-\d{2}$/.test(copy[k])) copy[k] = yrStr + copy[k].slice(4);
+    });
+    return copy;
+  });
+}
+
+function migrateState(raw) {
+  const def = getDefaultState();
+  const s = Object.assign({}, def, raw);
+
+  if (!s.activeYear) s.activeYear = 2026;
+  if (!s.planYear) s.planYear = s.activeYear + 1;
+
+  // Migrate animals2026 / animals2027 -> animalsByYear
+  if (!s.animalsByYear || typeof s.animalsByYear !== "object") {
+    s.animalsByYear = {};
+    if (Array.isArray(raw.animals2026)) s.animalsByYear["2026"] = raw.animals2026;
+    else s.animalsByYear["2026"] = def.animalsByYear["2026"];
+    if (Array.isArray(raw.animals2027)) s.animalsByYear["2027"] = raw.animals2027;
+    else s.animalsByYear["2027"] = def.animalsByYear["2027"];
+  }
+  ensureAnimalsYear(s, s.activeYear);
+  ensureAnimalsYear(s, s.planYear);
+
+  // Migrate gardenPlan -> gardenPlansByYear
+  if (!s.gardenPlansByYear || typeof s.gardenPlansByYear !== "object") {
+    s.gardenPlansByYear = {};
+    if (Array.isArray(raw.gardenPlan)) {
+      s.gardenPlansByYear["2027"] = raw.gardenPlan;
+    } else {
+      s.gardenPlansByYear["2027"] = def.gardenPlansByYear["2027"];
+    }
+  }
+  if (!s.gardenViewYear) s.gardenViewYear = s.planYear;
+  ensureGardenYear(s, s.gardenViewYear);
+
+  if (!Array.isArray(s.archives)) s.archives = [];
+
+  // Migrate feedStock -> ensure unit, coreIndex, customNeed
+  if (Array.isArray(s.feedStock)) {
+    s.feedStock.forEach((st, idx) => {
+      if (!st.unit) st.unit = "kg";
+      if (st.customNeed === undefined) st.customNeed = 0;
+      if (st.coreIndex === undefined) {
+        const ci = CORE_INGREDIENTS.indexOf(st.name);
+        st.coreIndex = ci >= 0 ? ci : null;
+      }
+    });
+  } else {
+    s.feedStock = def.feedStock;
+  }
+
+  // Migrate old bought field into feedPurchases
+  if (!Array.isArray(s.feedPurchases)) {
+    s.feedPurchases = [];
+    s.feedStock.forEach(st => {
+      if ((Number(st.bought) || 0) > 0) {
+        s.feedPurchases.push({
+          date: `${s.activeYear}-12-01`,
+          item: st.name,
+          qty: Number(st.bought),
+          unitPrice: 0,
+          note: "Korábbi beszerzés (átvéve)"
+        });
+        st.bought = 0;
+      }
+    });
+  }
+
+  // Migrate animalProdCols
+  if (!Array.isArray(s.animalProdCols) || s.animalProdCols.length === 0) {
+    s.animalProdCols = getDefaultAnimalProdCols();
+  }
+
+  if (!Array.isArray(s.gardenPurchases)) {
+    s.gardenPurchases = [];
+    if (Array.isArray(s.gardenInv)) {
+      s.gardenInv.forEach(gi => {
+        if (gi.unitPrice === undefined) gi.unitPrice = 0;
+        if ((Number(gi.bought) || 0) > 0) {
+          s.gardenPurchases.push({
+            date: `${s.activeYear}-12-01`,
+            item: gi.name,
+            qty: Number(gi.bought),
+            unitPrice: Number(gi.unitPrice) || 0,
+            note: "Korábbi beszerzés (átvéve)"
+          });
+          gi.bought = 0;
+        }
+      });
+    }
+  } else if (Array.isArray(s.gardenInv)) {
+    s.gardenInv.forEach(gi => { if (gi.unitPrice === undefined) gi.unitPrice = 0; });
+  }
+
+  if (!Array.isArray(s.procLog)) s.procLog = def.procLog;
+  if (!Array.isArray(s.procInv)) s.procInv = def.procInv;
+  if (!Array.isArray(s.procPurchases)) s.procPurchases = def.procPurchases;
+  if (!s.productPrices || typeof s.productPrices !== "object") s.productPrices = def.productPrices;
+  if (!Array.isArray(s.basketTemplates)) s.basketTemplates = def.basketTemplates;
+  if (!Array.isArray(s.sales)) s.sales = def.sales;
+
+  return s;
+}
+
+function ensureAnimalsYear(targetState, yr) {
+  const key = String(yr);
+  if (!targetState.animalsByYear[key]) {
+    const prevKey = String(yr - 1);
+    const fallbackKeys = Object.keys(targetState.animalsByYear).sort();
+    const base = targetState.animalsByYear[prevKey]
+      || (fallbackKeys.length ? targetState.animalsByYear[fallbackKeys[fallbackKeys.length - 1]] : []);
+    targetState.animalsByYear[key] = cloneLivestockForYear(base, yr);
+  }
+  return targetState.animalsByYear[key];
+}
+
+function ensureGardenYear(targetState, yr) {
+  const key = String(yr);
+  if (!targetState.gardenPlansByYear[key]) {
+    const prevKey = String(yr - 1);
+    const fallbackKeys = Object.keys(targetState.gardenPlansByYear).sort();
+    const base = targetState.gardenPlansByYear[prevKey]
+      || (fallbackKeys.length ? targetState.gardenPlansByYear[fallbackKeys[fallbackKeys.length - 1]] : []);
+    targetState.gardenPlansByYear[key] = cloneGardenForYear(base, yr);
+  }
+  return targetState.gardenPlansByYear[key];
+}
+
+let state = getDefaultState();
+let scriptUrl = "";
+let saveTimer = null;
+let prodYearFilter = "ALL";
+let showColEditor = false;
+
+function initStorage() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const paramUrl = params.get("url");
+    if (paramUrl && paramUrl.startsWith("https://script.google.com/")) {
+      scriptUrl = paramUrl.trim();
+      localStorage.setItem("tanya_script_url", scriptUrl);
+    } else {
+      scriptUrl = localStorage.getItem("tanya_script_url") || "";
+    }
+    const cached = localStorage.getItem("tanya_state_v2");
+    if (cached) {
+      const parsed = JSON.parse(cached);
+      if (isValidRemoteState(parsed)) {
+        state = migrateState(parsed);
+      }
+    }
+  } catch (e) {}
+}
+
+function setSyncBadge(mode, text) {
+  const pill = document.getElementById("syncPill");
+  pill.className = "sync-pill " + (mode || "");
+  pill.textContent = text;
+  const info = document.getElementById("backupCloudInfo");
+  if (info) {
+    info.textContent = scriptUrl
+      ? "Csatlakoztatott Google Script cím: " + scriptUrl
+      : "Jelenleg nincs megadva Google Script link (csak helyi böngésző-mentés fut).";
+  }
+}
+
+function scheduleSave() {
+  state.updatedAt = new Date().toISOString();
+  try {
+    localStorage.setItem("tanya_state_v2", JSON.stringify(state));
+  } catch (e) {}
+
+  if (!scriptUrl) {
+    setSyncBadge("", "⚪ Helyi mód (Felhő beállítás)");
+    return;
+  }
+
+  setSyncBadge("saving", "🟡 Mentés a felhőbe...");
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try {
+      const res = await fetch(scriptUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(state)
+      });
+      const data = await res.json();
+      if (data && data.status === "ok") {
+        const t = new Date().toLocaleTimeString("hu-HU", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        setSyncBadge("connected", "🟢 Felhő mentve (" + t + ")");
+      } else {
+        setSyncBadge("error", "🔴 Mentési hiba");
+      }
+    } catch (err) {
+      setSyncBadge("error", "🔴 Nincs net / Szinkron hiba");
+    }
+  }, 1500);
+}
+
+async function manualPull(silent = false) {
+  if (!scriptUrl) {
+    if (!silent) openCloudModal();
+    return;
+  }
+  setSyncBadge("saving", "🟡 Letöltés...");
+  try {
+    const res = await fetch(scriptUrl);
+    const remote = await res.json();
+    if (isValidRemoteState(remote)) {
+      state = migrateState(remote);
+      try { localStorage.setItem("tanya_state_v2", JSON.stringify(state)); } catch (e) {}
+      renderAll();
+      const t = new Date().toLocaleTimeString("hu-HU", { hour: "2-digit", minute: "2-digit" });
+      setSyncBadge("connected", "🟢 Felhő szinkron aktív (" + t + ")");
+    } else {
+      setSyncBadge("connected", "🟢 Felhő csatlakozva (üres tábla)");
+      scheduleSave();
+    }
+  } catch (e) {
+    setSyncBadge("error", "🔴 Nem érhető el a Google Táblázat");
+  }
+}
+
+// ============================================================================
+// YEAR MANAGEMENT, STEPPING & ROLLOVER / ARCHIVING
+// ============================================================================
+function stepActiveYear(delta) {
+  const next = state.activeYear + delta;
+  if (next < 2020 || next > 2050) return;
+  state.activeYear = next;
+  ensureAnimalsYear(state, state.activeYear);
+  if (state.planYear <= state.activeYear) {
+    state.planYear = state.activeYear + 1;
+    ensureAnimalsYear(state, state.planYear);
+  }
+  scheduleSave();
+  renderAll();
+}
+
+function stepPlanYear(delta) {
+  const next = state.planYear + delta;
+  if (next < 2021 || next > 2055) return;
+  state.planYear = next;
+  ensureAnimalsYear(state, state.planYear);
+  scheduleSave();
+  renderAll();
+}
+
+function stepGardenYear(delta) {
+  const next = (state.gardenViewYear || state.planYear) + delta;
+  if (next < 2020 || next > 2055) return;
+  state.gardenViewYear = next;
+  ensureGardenYear(state, state.gardenViewYear);
+  scheduleSave();
+  renderAll();
+}
+
+function buildYearArchiveEntry(yr) {
+  const yrStr = String(yr);
+  const animalsSnap = JSON.parse(JSON.stringify(ensureAnimalsYear(state, yr)));
+  const lsSum = calcLivestockSummary(animalsSnap);
+
+  const inYear = (d) => typeof d === "string" && d.startsWith(yrStr);
+
+  const feedPurch = (state.feedPurchases || []).filter(p => inYear(p.date));
+  const feedPurchaseKg = feedPurch.reduce((a, b) => a + (Number(b.qty) || 0), 0);
+  const feedPurchaseFt = feedPurch.reduce((a, b) => a + (Number(b.qty) || 0) * (Number(b.unitPrice) || 0), 0);
+
+  const gardenPurchaseFt = (state.gardenPurchases || []).filter(p => inYear(p.date))
+    .reduce((a, b) => a + (Number(b.qty) || 0) * (Number(b.unitPrice) || 0), 0);
+
+  const procPurchaseFt = (state.procPurchases || []).filter(p => inYear(p.date))
+    .reduce((a, b) => a + (Number(b.qty) || 0) * (Number(b.unitPrice) || 0), 0);
+
+  const prodRows = (state.animalProd || []).filter(r => inYear(r.date));
+  const prodTotals = (state.animalProdCols || []).map(col => ({
+    label: col.label,
+    unit: col.unit,
+    total: prodRows.reduce((a, r) => a + (Number(r[col.key]) || 0), 0)
+  }));
+
+  const harvRows = (state.gardenHarvest || []).filter(h => inYear(h.date));
+  const harvMap = {};
+  harvRows.forEach(h => {
+    const k = (h.crop || "Egyéb") + "|" + (h.unit || "kg");
+    if (!harvMap[k]) harvMap[k] = { crop: h.crop || "Egyéb", unit: h.unit || "kg", total: 0 };
+    harvMap[k].total += Number(h.qty) || 0;
+  });
+
+  const procRows = (state.processing || []).filter(p => inYear(p.date));
+  const procMilkL = procRows.filter(p => p.cat === "Tejfeldolgozás").reduce((a, b) => a + (Number(b.rawQty) || 0), 0);
+
+  const salesRows = (state.sales || []).filter(s => inYear(s.date));
+  const salesRevFt = salesRows.reduce((a, b) => a + (Number(b.qty) || 0) * (Number(b.unitPrice) || 0), 0);
+  const salesPaidFt = salesRows.filter(s => s.status === "Fizetve").reduce((a, b) => a + (Number(b.qty) || 0) * (Number(b.unitPrice) || 0), 0);
+
+  const ingBreakdown = {};
+  CORE_INGREDIENTS.forEach((name, idx) => {
+    if (lsSum.ingTotals[idx] > 0) ingBreakdown[name] = Math.round(lsSum.ingTotals[idx]);
+  });
+
+  return {
+    year: yr,
+    archivedAt: new Date().toISOString(),
+    note: "",
+    summary: {
+      totalHead: lsSum.totalHead,
+      yrGrain: Math.round(lsSum.yrGrain),
+      yrForage: Math.round(lsSum.yrForage),
+      ingBreakdown,
+      feedPurchaseKg: Math.round(feedPurchaseKg),
+      feedPurchaseFt: Math.round(feedPurchaseFt),
+      gardenPurchaseFt: Math.round(gardenPurchaseFt),
+      procPurchaseFt: Math.round(procPurchaseFt),
+      totalExpensesFt: Math.round(feedPurchaseFt + gardenPurchaseFt + procPurchaseFt),
+      prodDays: prodRows.length,
+      prodTotals,
+      harvestTotals: Object.values(harvMap),
+      procBatchCount: procRows.length,
+      procMilkL: Math.round(procMilkL * 10) / 10,
+      salesCount: salesRows.length,
+      salesRevFt: Math.round(salesRevFt),
+      salesPaidFt: Math.round(salesPaidFt),
+      netBalanceFt: Math.round(salesRevFt - (feedPurchaseFt + gardenPurchaseFt + procPurchaseFt))
+    },
+    animalsSnapshot: animalsSnap
+  };
+}
+
+function saveArchiveEntry(entry) {
+  const existingIdx = (state.archives || []).findIndex(a => a.year === entry.year);
+  if (existingIdx >= 0) {
+    entry.note = state.archives[existingIdx].note || "";
+    state.archives[existingIdx] = entry;
+  } else {
+    state.archives.unshift(entry);
+  }
+  state.archives.sort((a, b) => b.year - a.year);
+}
+
+function promotePlanYear() {
+  const oldActive = state.activeYear;
+  const newActive = state.planYear;
+  const newPlan = newActive + 1;
+
+  const msg = `Biztosan élesíted a ${newActive}-es tervezőt?\n\n` +
+    `1. A ${oldActive}-os év teljes összesítővel bekerül az Archívum fülre.\n` +
+    `2. A ${newActive}-es tervező lesz az új aktív év.\n` +
+    `3. Létrejön az új ${newPlan}-as tervező év (a ${newActive}-es állományból másolva, eltolt dátumokkal).\n\n` +
+    `A korábbi naplók és készletek nem vesznek el!`;
+
+  if (!confirm(msg)) return;
+
+  // 1. Archive current active year with full summary
+  const archEntry = buildYearArchiveEntry(oldActive);
+  saveArchiveEntry(archEntry);
+
+  // 2. Promote planYear -> activeYear
+  state.activeYear = newActive;
+  ensureAnimalsYear(state, newActive);
+
+  // 3. Create newPlan = newActive + 1
+  state.planYear = newPlan;
+  ensureAnimalsYear(state, newPlan);
+  ensureGardenYear(state, newPlan);
+  state.gardenViewYear = newPlan;
+
+  scheduleSave();
+  renderAll();
+  alert(`Sikeres évváltás!\n• ${oldActive} archiválva az Archívum fülön.\n• ${newActive} az új aktív év.\n• ${newPlan} készen áll tervezésre.`);
+}
+
+function archiveCurrentYearOnly() {
+  const yr = state.activeYear;
+  const entry = buildYearArchiveEntry(yr);
+  saveArchiveEntry(entry);
+  scheduleSave();
+  renderAll();
+  alert(`A ${yr}-os év összesítője elmentve / frissítve az Archívum fülön!`);
+}
+
+// ============================================================================
+// UNIFIED CALCULATIONS (DYNAMIC FEED & ANIMAL PROD)
+// ============================================================================
+function getFeedBoughtMap() {
+  const map = {};
+  (state.feedStock || []).forEach(st => map[st.name] = 0);
+  (state.feedPurchases || []).forEach(p => {
+    map[p.item] = (map[p.item] || 0) + (Number(p.qty) || 0);
+  });
+  return map;
+}
+
+function getGardenBoughtMap() {
+  const map = {};
+  (state.gardenInv || []).forEach(i => map[i.name] = 0);
+  (state.gardenPurchases || []).forEach(p => {
+    map[p.item] = (map[p.item] || 0) + (Number(p.qty) || 0);
+  });
+  return map;
+}
+
+function getProcBoughtMap() {
+  const map = {};
+  (state.procInv || []).forEach(i => map[i.name] = 0);
+  (state.procPurchases || []).forEach(p => {
+    map[p.item] = (map[p.item] || 0) + (Number(p.qty) || 0);
+  });
+  return map;
+}
+
+function getSoldByProductMap() {
+  const sold = {};
+  const addSale = (prod, q) => {
+    if (!prod) return;
+    sold[prod] = (sold[prod] || 0) + (Number(q) || 0);
+  };
+  (state.sales || []).forEach(s => {
+    const q = Number(s.qty) || 0;
+    if (q <= 0) return;
+    if (s.type === "Kosár / Csomag") {
+      const tpl = (state.basketTemplates || []).find(b => b.name === s.item);
+      if (tpl && Array.isArray(tpl.items)) {
+        tpl.items.forEach(bi => addSale(bi.product, q * (Number(bi.qty) || 0)));
+      }
+    } else {
+      addSale(s.item, q);
+    }
+  });
+  return sold;
+}
+
+function getRawMaterialBalance() {
+  // Dynamically aggregate animalProd using animalProdCols -> rawCategory
+  const catMap = {};
+  (state.animalProdCols || []).forEach(col => {
+    const cat = (col.rawCategory || col.label || col.key).trim();
+    if (!catMap[cat]) {
+      catMap[cat] = { name: cat, unit: col.unit || "db", produced: 0, source: "Állat Termelés" };
+    }
+    const colSum = (state.animalProd || []).reduce((a, r) => a + (Number(r[col.key]) || 0), 0);
+    catMap[cat].produced += colSum;
+  });
+
+  const items = Object.values(catMap);
+
+  // Aggregate harvested crops
+  const cropMap = {};
+  (state.gardenHarvest || []).forEach(h => {
+    if (!h.crop) return;
+    const key = h.crop.trim();
+    if (!cropMap[key]) cropMap[key] = { name: key, unit: h.unit || "kg", produced: 0, source: "Kert Szüret" };
+    cropMap[key].produced += (Number(h.qty) || 0);
+  });
+  Object.values(cropMap).forEach(c => items.push(c));
+
+  // Add any extra raw materials used in processing (e.g., Sertéshús)
+  const knownNames = new Set(items.map(i => i.name.toLowerCase()));
+  (state.processing || []).forEach(p => {
+    if (p.raw && !knownNames.has(p.raw.trim().toLowerCase())) {
+      knownNames.add(p.raw.trim().toLowerCase());
+      items.push({ name: p.raw.trim(), unit: p.rawUnit || "kg", produced: 0, source: "Egyéb / Vágás" });
+    }
+  });
+
+  const soldMap = getSoldByProductMap();
+  items.forEach(it => {
+    const usedInProc = (state.processing || [])
+      .filter(p => (p.raw || "").trim().toLowerCase() === it.name.toLowerCase())
+      .reduce((a, b) => a + (Number(b.rawQty) || 0), 0);
+    const soldDirect = soldMap[it.name] || 0;
+    it.processed = usedInProc;
+    it.soldDirect = soldDirect;
+    it.remaining = it.produced - usedInProc - soldDirect;
+    it.procPct = it.produced > 0 ? Math.min(100, (usedInProc / it.produced) * 100) : 0;
+  });
+
+  return items;
+}
+
+function getSellableProducts() {
+  const soldMap = getSoldByProductMap();
+  const rawBal = getRawMaterialBalance();
+  const list = [];
+
+  rawBal.forEach(r => {
+    if (r.produced > 0 || (soldMap[r.name] || 0) > 0) {
+      const avail = r.produced - r.processed - (soldMap[r.name] || 0);
+      list.push({
+        name: r.name,
+        source: r.source + (r.processed > 0 ? ` (${fmt(r.processed,1)} ${r.unit} feldolgozva)` : ""),
+        unit: r.unit,
+        totalProduced: r.produced - r.processed,
+        sold: soldMap[r.name] || 0,
+        available: avail,
+        status: avail > 0 ? "Elérhető" : "Elfogyott"
+      });
+    }
+  });
+
+  const procAgg = {};
+  (state.processing || []).forEach(p => {
+    const name = (p.prod || "").trim();
+    if (!name) return;
+    if (!procAgg[name]) {
+      procAgg[name] = { name, source: "Feldolgozás", unit: p.prodUnit || "kg", totalProduced: 0, agingQty: 0, readyQty: 0 };
+    }
+    const q = Number(p.prodQty) || 0;
+    procAgg[name].totalProduced += q;
+    if (p.status === "Érlelés alatt") procAgg[name].agingQty += q;
+    else procAgg[name].readyQty += q;
+  });
+
+  Object.values(procAgg).forEach(pa => {
+    const sold = soldMap[pa.name] || 0;
+    const avail = pa.totalProduced - sold;
+    let st = "Kész / Raktáron";
+    if (avail <= 0) st = "Elfogyott";
+    else if (pa.readyQty - sold <= 0 && pa.agingQty > 0) st = "Érlelés alatt";
+
+    list.push({
+      name: pa.name,
+      source: pa.agingQty > 0 ? `Feldolgozás (ebből ${fmt(pa.agingQty,1)} ${pa.unit} érlelődik)` : "Feldolgozás",
+      unit: pa.unit,
+      totalProduced: pa.totalProduced,
+      sold,
+      available: avail,
+      status: st
+    });
+  });
+
+  return list;
+}
+
+function calcDays(fromStr, toStr) {
+  if (!fromStr || !toStr) return 0;
+  const a = new Date(fromStr + "T00:00:00");
+  const b = new Date(toStr + "T00:00:00");
+  if (isNaN(a) || isNaN(b) || b < a) return 0;
+  return Math.round((b - a) / 86400000) + 1;
+}
+
+function calcLivestockSummary(list) {
+  let totalHead = 0, dailyGrain = 0, dailyForage = 0, yrGrain = 0, yrForage = 0;
+  const byRecipe = {};
+  state.recipes.forEach(r => byRecipe[r.code] = 0);
+
+  (list || []).forEach(row => {
+    const days = calcDays(row.from, row.to);
+    const c = Number(row.count) || 0;
+    const dg = c * (Number(row.grain) || 0);
+    const df = c * (Number(row.forage) || 0);
+    totalHead += c;
+    dailyGrain += dg;
+    dailyForage += df;
+    yrGrain += dg * days;
+    yrForage += df * days;
+    if (byRecipe[row.recipe] !== undefined) byRecipe[row.recipe] += dg * days;
+  });
+
+  const ingTotals = new Array(CORE_INGREDIENTS.length).fill(0);
+  state.recipes.forEach(rec => {
+    const kg = byRecipe[rec.code] || 0;
+    for (let i = 0; i < 9; i++) {
+      ingTotals[i] += kg * ((Number(rec.pct[i]) || 0) / 100);
+    }
+  });
+  const lucPct = Math.min(100, Math.max(0, Number(state.haySplitLucerne) || 0)) / 100;
+  ingTotals[9] = yrForage * lucPct;
+  ingTotals[10] = yrForage * (1 - lucPct);
+
+  return { totalHead, dailyGrain, dailyForage, yrGrain, yrForage, byRecipe, ingTotals };
+}
+
+function getNeedForFeedItem(feedItem, lsSummary) {
+  if (feedItem.coreIndex !== null && feedItem.coreIndex !== undefined && feedItem.coreIndex >= 0) {
+    return lsSummary.ingTotals[feedItem.coreIndex] || 0;
+  }
+  return Number(feedItem.customNeed) || 0;
+}
+
+function fmt(n, dec = 0) {
+  return (Number(n) || 0).toLocaleString("hu-HU", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+}
+
+function esc(str) {
+  return String(str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+}
+
+// ============================================================================
+// RENDER ALL
+// ============================================================================
+function renderAll() {
+  ensureAnimalsYear(state, state.activeYear);
+  ensureAnimalsYear(state, state.planYear);
+  ensureGardenYear(state, state.gardenViewYear || state.planYear);
+
+  // Update dynamic sub-tab labels
+  document.getElementById("subBtnActiveYear").textContent = `🐄 ${state.activeYear} Aktuális állomány`;
+  document.getElementById("subBtnPlanYear").textContent = `📅 ${state.planYear} Tervező`;
+
+  renderDashboard();
+  renderLivestockYear(state.activeYear, "ls-active", true);
+  renderLivestockYear(state.planYear, "ls-plan", false);
+  renderRecipes();
+  renderFeedInv();
+  renderAnimalProd();
+  renderGardenPlan();
+  renderGardenLog();
+  renderGardenInv();
+  renderGardenHarvest();
+  renderProcessing();
+  renderSales();
+  renderArchive();
+}
+
+function renderDashboard() {
+  const actYr = state.activeYear;
+  const plnYr = state.planYear;
+  const sAct = calcLivestockSummary(ensureAnimalsYear(state, actYr));
+  const sPln = calcLivestockSummary(ensureAnimalsYear(state, plnYr));
+  const boughtMap = getFeedBoughtMap();
+  const rawBal = getRawMaterialBalance();
+  const cowMilk = rawBal.find(r => r.name === "Nyers tehéntej") || { produced: 0, processed: 0, procPct: 0 };
+  const totalSalesRev = (state.sales || []).reduce((a, b) => a + (Number(b.qty) || 0) * (Number(b.unitPrice) || 0), 0);
+
+  // Year Control Bar
+  document.getElementById("yearBarContainer").innerHTML = `
+    <div class="year-bar">
+      <div class="year-controls">
+        <div class="year-stepper">
+          <span>Aktív év:</span>
+          <button class="step-btn" onclick="stepActiveYear(-1)" title="Előző év">◀</button>
+          <strong>${actYr}</strong>
+          <button class="step-btn" onclick="stepActiveYear(1)" title="Következő év">▶</button>
+        </div>
+        <div class="year-stepper">
+          <span>Tervező év:</span>
+          <button class="step-btn" onclick="stepPlanYear(-1)" title="Előző tervező év">◀</button>
+          <strong>${plnYr}</strong>
+          <button class="step-btn" onclick="stepPlanYear(1)" title="Következő tervező év">▶</button>
+        </div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button class="btn btn-amber" onclick="promotePlanYear()">🚀 ${plnYr} Tervező élesítése (${actYr} → Archívum, új ${plnYr + 1} terv)</button>
+        <button class="btn" onclick="switchTab('archive')">🗄️ Archívum (${(state.archives || []).length})</button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("dashFeedTitle").textContent = `🌾 Éves takarmányigény (${actYr} vs. ${plnYr}) és aktuális raktárkészlet`;
+  document.getElementById("dashFeedHead").innerHTML = `
+    <th>Alapanyag</th>
+    <th class="num">${actYr} igény</th>
+    <th class="num">${plnYr} igény</th>
+    <th class="num">Aktuális készlet</th>
+    <th class="num">Ellátottság (${actYr})</th>
+    <th class="center">Státusz</th>
+  `;
+
+  let critCount = 0;
+  const feedRowsHtml = (state.feedStock || []).map(st => {
+    const bought = boughtMap[st.name] || 0;
+    const current = (Number(st.opening) || 0) + bought - (Number(st.used) || 0);
+    const needAct = getNeedForFeedItem(st, sAct);
+    const needPln = getNeedForFeedItem(st, sPln);
+    const daily = needAct / 365;
+    const daysLeft = daily > 0 ? Math.floor(current / daily) : 999;
+    let badge = '<span class="badge badge-ok">RENDBEN</span>';
+    if (needAct > 0 && daysLeft < 14) {
+      badge = '<span class="badge badge-crit">KRITIKUS</span>';
+      critCount++;
+    } else if (needAct > 0 && daysLeft < 45) {
+      badge = '<span class="badge badge-warn">FIGYELEM</span>';
+    } else if (needAct === 0) {
+      badge = '<span class="badge badge-blue">EGYÉB</span>';
+    }
+    const u = esc(st.unit || "kg");
+    return `<tr>
+      <td><b>${esc(st.name)}</b></td>
+      <td class="num">${needAct > 0 ? fmt(needAct, 0) + " " + u : "—"}</td>
+      <td class="num">${needPln > 0 ? fmt(needPln, 0) + " " + u : "—"}</td>
+      <td class="num"><b>${fmt(current, 0)} ${u}</b></td>
+      <td class="num">${needAct > 0 ? fmt(daysLeft, 0) + " nap" : "—"}</td>
+      <td class="center">${badge}</td>
+    </tr>`;
+  }).join("");
+
+  document.getElementById("dashKpis").innerHTML = `
+    <div class="kpi-card terra">
+      <div class="kpi-label">Éves abrakigény (${actYr} → ${plnYr})</div>
+      <div class="kpi-val">${fmt(sAct.yrGrain, 0)} kg</div>
+      <div class="kpi-sub">${plnYr} terv: ${fmt(sPln.yrGrain, 0)} kg | Kritikus: ${critCount} tétel</div>
+    </div>
+    <div class="kpi-card amber">
+      <div class="kpi-label">Éves szálasigény (${actYr})</div>
+      <div class="kpi-val">${fmt(sAct.yrForage, 0)} kg</div>
+      <div class="kpi-sub">Napi átlag: ${fmt(sAct.yrForage / 365, 1)} kg/nap</div>
+    </div>
+    <div class="kpi-card plum">
+      <div class="kpi-label">Tejfeldolgozottság</div>
+      <div class="kpi-val">${fmt(cowMilk.processed, 0)} / ${fmt(cowMilk.produced, 0)} L</div>
+      <div class="kpi-sub">Feldolgozott arány: ${fmt(cowMilk.procPct, 0)}%</div>
+    </div>
+    <div class="kpi-card blue">
+      <div class="kpi-label">Értékesítési bevétel</div>
+      <div class="kpi-val">${fmt(totalSalesRev, 0)} Ft</div>
+      <div class="kpi-sub">${(state.sales || []).length} rögzített eladás / kosár</div>
+    </div>
+  `;
+  document.getElementById("dashFeedBody").innerHTML = feedRowsHtml;
+
+  const soldMap = getSoldByProductMap();
+  const usedByProd = {};
+  document.getElementById("dashProcBody").innerHTML = state.processing.length
+    ? state.processing.map(p => {
+        const yld = p.rawQty > 0 ? (p.prodQty / p.rawQty) * 100 : 0;
+        const totSoldForProd = soldMap[p.prod] || 0;
+        const alreadyAllocated = usedByProd[p.prod] || 0;
+        const soldFromBatch = Math.min(Number(p.prodQty) || 0, Math.max(0, totSoldForProd - alreadyAllocated));
+        usedByProd[p.prod] = alreadyAllocated + soldFromBatch;
+        const remBatch = Math.max(0, (Number(p.prodQty) || 0) - soldFromBatch);
+        const bCls = p.status === "Érlelés alatt" ? "badge-warn" : (remBatch <= 0 ? "badge-blue" : "badge-ok");
+        return `<tr>
+          <td><b>${esc(p.batch)}</b></td>
+          <td>${esc(p.date)}</td>
+          <td>${esc(p.prod)}</td>
+          <td class="num">${fmt(p.prodQty, 1)} ${esc(p.prodUnit)}</td>
+          <td class="num">${fmt(soldFromBatch, 1)} ${esc(p.prodUnit)}</td>
+          <td class="num"><b>${fmt(remBatch, 1)} ${esc(p.prodUnit)}</b></td>
+          <td class="num">${fmt(yld, 1)}%</td>
+          <td class="center"><span class="badge ${bCls}">${esc(p.status)}</span></td>
+          <td>${esc(p.note)}</td>
+        </tr>`;
+      }).join("")
+    : `<tr><td colspan="9" class="center hint">Még nincs rögzített gyártási tétel.</td></tr>`;
+}
+
+// ============================================================================
+// 1. LIVESTOCK (DYNAMIC YEARS + STEPPER + PROMOTE + AUTO RECIPE)
+// ============================================================================
+function renderLivestockYear(yr, containerId, isActive) {
+  const yrKey = String(yr);
+  const list = ensureAnimalsYear(state, yr);
+  const sum = calcLivestockSummary(list);
+  const speciesKeys = Object.keys(SPECIES_STAGES);
+
+  const rowsHtml = list.map((row, idx) => {
+    const days = calcDays(row.from, row.to);
+    const dg = (Number(row.count) || 0) * (Number(row.grain) || 0);
+    const df = (Number(row.count) || 0) * (Number(row.forage) || 0);
+
+    const spList = speciesKeys.includes(row.species) ? speciesKeys : [row.species, ...speciesKeys];
+    const spOpts = spList.map(sp => `<option value="${esc(sp)}" ${sp === row.species ? "selected" : ""}>${esc(sp)}</option>`).join("");
+
+    const stageObj = SPECIES_STAGES[row.species] || { "Felnőtt": "KECSKE", "Növendék": "KECSKE" };
+    const stageKeys = Object.keys(stageObj);
+    const stList = stageKeys.includes(row.stage) ? stageKeys : [row.stage, ...stageKeys];
+    const stOpts = stList.map(st => `<option value="${esc(st)}" ${st === row.stage ? "selected" : ""}>${esc(st)}</option>`).join("");
+
+    const recOpts = state.recipes.map(r => `<option value="${esc(r.code)}" ${r.code === row.recipe ? "selected" : ""}>${esc(r.code)}</option>`).join("");
+
+    return `<tr>
+      <td><select onchange="onLsSpeciesChange('${yrKey}',${idx},this.value)">${spOpts}</select></td>
+      <td><input type="text" value="${esc(row.name)}" onchange="updateLs('${yrKey}',${idx},'name',this.value)" /></td>
+      <td><select onchange="onLsStageChange('${yrKey}',${idx},this.value)">${stOpts}</select></td>
+      <td><input type="number" step="1" value="${row.count}" onchange="updateLs('${yrKey}',${idx},'count',+this.value)" /></td>
+      <td><input type="date" value="${row.from || ""}" onchange="updateLs('${yrKey}',${idx},'from',this.value)" /></td>
+      <td><input type="date" value="${row.to || ""}" onchange="updateLs('${yrKey}',${idx},'to',this.value)" /></td>
+      <td class="num">${days}</td>
+      <td><input type="number" step="0.05" value="${row.grain}" onchange="updateLs('${yrKey}',${idx},'grain',+this.value)" /></td>
+      <td><input type="number" step="0.5" value="${row.forage}" onchange="updateLs('${yrKey}',${idx},'forage',+this.value)" /></td>
+      <td><select onchange="updateLs('${yrKey}',${idx},'recipe',this.value)">${recOpts}</select></td>
+      <td class="num"><b>${fmt(dg * days, 0)}</b></td>
+      <td class="num"><b>${fmt(df * days, 0)}</b></td>
+      <td><button class="btn btn-danger" onclick="delLs('${yrKey}',${idx})">✕</button></td>
+    </tr>`;
+  }).join("");
+
+  const stepFn = isActive ? "stepActiveYear" : "stepPlanYear";
+  const rightButtons = isActive
+    ? `<button class="btn" onclick="archiveCurrentYearOnly()">🗄️ ${yr} összefoglaló mentése</button>
+       <button class="btn btn-primary" onclick="addLs('${yrKey}')">+ Új állatcsoport</button>`
+    : `<button class="btn btn-amber" onclick="promotePlanYear()">🚀 ${yr} Élesítése (Évváltás)</button>
+       <button class="btn btn-primary" onclick="addLs('${yrKey}')">+ Új állatcsoport</button>`;
+
+  document.getElementById(containerId).innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <div style="display:flex; align-items:center; flex-wrap:wrap; gap:10px;">
+          <h2>${isActive ? "🐄 Aktuális állomány" : "📅 Tervező állomány"} – ${yr}</h2>
+          <div class="year-stepper">
+            <button class="step-btn" onclick="${stepFn}(-1)" title="Előző év">◀</button>
+            <strong>${yr}</strong>
+            <button class="step-btn" onclick="${stepFn}(1)" title="Következő év">▶</button>
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">${rightButtons}</div>
+      </div>
+      <p class="hint" style="margin-top:0;">A ◀ ▶ nyilakkal tetszés szerint léptetheted az éveket (pl. 2026, 2027, 2028...). Az <b>Állatfaj</b> és az <b>Életszakasz</b> váltásakor a recept automatikusan beállítódik.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Állatfaj</th><th>Csoport neve</th><th>Életszakasz</th><th class="num">Db</th>
+              <th>Mikortól</th><th>Meddig</th><th class="num">Nap</th>
+              <th class="num">Abrak/fő (kg)</th><th class="num">Szálas/fő (kg)</th><th>Recept (auto)</th>
+              <th class="num">Időszaki abrak (kg)</th><th class="num">Időszaki szálas (kg)</th><th></th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+            <tr class="total-row">
+              <td colspan="3">ÖSSZESEN (${yr})</td>
+              <td class="num">${fmt(sum.totalHead, 0)}</td>
+              <td colspan="6"></td>
+              <td class="num">${fmt(sum.yrGrain, 0)} kg</td>
+              <td class="num">${fmt(sum.yrForage, 0)} kg</td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function onLsSpeciesChange(yrKey, idx, newSpecies) {
+  const row = state.animalsByYear[yrKey][idx];
+  row.species = newSpecies;
+  const stageObj = SPECIES_STAGES[newSpecies];
+  if (stageObj) {
+    const stages = Object.keys(stageObj);
+    if (!stages.includes(row.stage)) row.stage = stages[0];
+    const autoRec = getAutoRecipe(newSpecies, row.stage);
+    if (autoRec) row.recipe = autoRec;
+  }
+  scheduleSave();
+  renderAll();
+}
+
+function onLsStageChange(yrKey, idx, newStage) {
+  const row = state.animalsByYear[yrKey][idx];
+  row.stage = newStage;
+  const autoRec = getAutoRecipe(row.species, newStage);
+  if (autoRec) row.recipe = autoRec;
+  scheduleSave();
+  renderAll();
+}
+
+function updateLs(yrKey, idx, field, val) {
+  state.animalsByYear[yrKey][idx][field] = val;
+  scheduleSave();
+  renderAll();
+}
+
+function addLs(yrKey) {
+  state.animalsByYear[yrKey].push({
+    species: "Szarvasmarha",
+    name: "Új csoport",
+    stage: "Tejelő",
+    count: 1,
+    from: `${yrKey}-01-01`,
+    to: `${yrKey}-12-31`,
+    grain: 2.0,
+    forage: 10.0,
+    recipe: getAutoRecipe("Szarvasmarha", "Tejelő") || "MARHA_CGF"
+  });
+  scheduleSave();
+  renderAll();
+}
+
+function delLs(yrKey, idx) {
+  state.animalsByYear[yrKey].splice(idx, 1);
+  scheduleSave();
+  renderAll();
+}
+
+function renderRecipes() {
+  const sAct = calcLivestockSummary(ensureAnimalsYear(state, state.activeYear));
+  const rows = state.recipes.map((r, rIdx) => {
+    const sumPct = r.pct.reduce((a, b) => a + (Number(b) || 0), 0);
+    const inputs = r.pct.map((p, i) => `<td><input type="number" step="1" value="${p}" onchange="updateRecipe(${rIdx},${i},+this.value)" /></td>`).join("");
+    return `<tr>
+      <td><b>${esc(r.code)}</b></td>
+      <td><input type="text" value="${esc(r.name)}" onchange="state.recipes[${rIdx}].name=this.value;scheduleSave();" /></td>
+      ${inputs}
+      <td class="num"><span class="badge ${sumPct === 100 ? 'badge-ok' : 'badge-crit'}">${sumPct}%</span></td>
+      <td class="num"><b>${fmt(sAct.byRecipe[r.code] || 0, 0)} kg</b></td>
+    </tr>`;
+  }).join("");
+
+  document.getElementById("ls-recipes").innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <h2>⚖️ 100 kg-os abrakreceptek (%) – szerkeszthető</h2>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="hint">Lucerna aránya a szálasból (%):</span>
+          <input type="number" style="width:70px;" value="${state.haySplitLucerne}" onchange="state.haySplitLucerne=+this.value;scheduleSave();renderAll();" />
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Kód</th><th>Megnevezés</th>
+              <th>Kukorica%</th><th>Árpa%</th><th>Búza%</th><th>Borsó%</th><th>Napraf.%</th>
+              <th>CGF%</th><th>Korpa%</th><th>Szója%</th><th>Premix%</th>
+              <th class="num">Össz%</th><th class="num">${state.activeYear} igény</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function updateRecipe(rIdx, iIdx, val) {
+  state.recipes[rIdx].pct[iIdx] = val;
+  scheduleSave();
+  renderAll();
+}
+
+// ============================================================================
+// 2. FEED INVENTORY (CUSTOM ITEMS WITH FREE NAMING + PURCHASE LOG WITH PRICES)
+// ============================================================================
+function renderFeedInv() {
+  const sAct = calcLivestockSummary(ensureAnimalsYear(state, state.activeYear));
+  const boughtMap = getFeedBoughtMap();
+
+  const rows = (state.feedStock || []).map((st, idx) => {
+    const isCore = st.coreIndex !== null && st.coreIndex !== undefined && st.coreIndex >= 0;
+    const bought = boughtMap[st.name] || 0;
+    const curr = (Number(st.opening) || 0) + bought - (Number(st.used) || 0);
+    const need = getNeedForFeedItem(st, sAct);
+    const miss = Math.max(0, need - curr);
+
+    const ingPurchases = (state.feedPurchases || []).filter(p => p.item === st.name);
+    const totalSpent = ingPurchases.reduce((a, b) => a + (Number(b.qty) || 0) * (Number(b.unitPrice) || 0), 0);
+    const u = esc(st.unit || "kg");
+
+    const nameCell = isCore
+      ? `<b>${esc(st.name)}</b>`
+      : `<input type="text" value="${esc(st.name)}" onchange="renameFeedItem(${idx},this.value)" placeholder="Termény neve..." />`;
+
+    const unitCell = isCore
+      ? `<span class="hint">kg</span>`
+      : `<input type="text" style="width:58px;text-align:center;" value="${u}" onchange="state.feedStock[${idx}].unit=this.value;scheduleSave();renderAll();" />`;
+
+    const needCell = isCore
+      ? `${fmt(need, 0)} ${u}`
+      : `<input type="number" step="10" value="${st.customNeed || 0}" title="Opcionális éves tervezett igény" onchange="state.feedStock[${idx}].customNeed=+this.value;scheduleSave();renderAll();" />`;
+
+    const delCell = isCore
+      ? `<span class="hint" title="Recept alapanyag">🔒</span>`
+      : `<button class="btn btn-danger" onclick="deleteFeedItem(${idx})">✕</button>`;
+
+    return `<tr>
+      <td>${nameCell}</td>
+      <td class="center">${unitCell}</td>
+      <td><input type="number" step="10" value="${st.opening}" onchange="state.feedStock[${idx}].opening=+this.value;scheduleSave();renderAll();" /></td>
+      <td class="num"><b>${fmt(bought, 0)} ${u}</b></td>
+      <td><input type="number" step="10" value="${st.used}" onchange="state.feedStock[${idx}].used=+this.value;scheduleSave();renderAll();" /></td>
+      <td class="num"><b>${fmt(curr, 0)} ${u}</b></td>
+      <td class="num">${needCell}</td>
+      <td class="num" style="color:${miss > 0 ? 'var(--red)' : 'var(--green)'}; font-weight:700;">${fmt(miss, 0)} ${u}</td>
+      <td class="num">${totalSpent > 0 ? fmt(totalSpent, 0) + " Ft" : "—"}</td>
+      <td class="center">${delCell}</td>
+    </tr>`;
+  }).join("");
+
+  const itemNames = (state.feedStock || []).map(s => s.name);
+  let totPurchaseQty = 0, totPurchaseFt = 0;
+  const purchaseRows = (state.feedPurchases || []).map((p, idx) => {
+    const sub = (Number(p.qty) || 0) * (Number(p.unitPrice) || 0);
+    totPurchaseQty += Number(p.qty) || 0;
+    totPurchaseFt += sub;
+    const choices = itemNames.includes(p.item) ? itemNames : [p.item, ...itemNames];
+    const opts = choices.map(c => `<option value="${esc(c)}" ${c === p.item ? "selected" : ""}>${esc(c)}</option>`).join("");
+    return `<tr>
+      <td><input type="date" value="${p.date || ""}" onchange="state.feedPurchases[${idx}].date=this.value;scheduleSave();" /></td>
+      <td><select onchange="state.feedPurchases[${idx}].item=this.value;scheduleSave();renderAll();">${opts}</select></td>
+      <td><input type="number" step="10" value="${p.qty}" onchange="state.feedPurchases[${idx}].qty=+this.value;scheduleSave();renderAll();" /></td>
+      <td><input type="number" step="1" value="${p.unitPrice}" onchange="state.feedPurchases[${idx}].unitPrice=+this.value;scheduleSave();renderFeedInv();" /></td>
+      <td class="num"><b>${fmt(sub, 0)} Ft</b></td>
+      <td><input type="text" value="${esc(p.note)}" onchange="state.feedPurchases[${idx}].note=this.value;scheduleSave();" /></td>
+      <td><button class="btn btn-danger" onclick="state.feedPurchases.splice(${idx},1);scheduleSave();renderAll();">✕</button></td>
+    </tr>`;
+  }).join("");
+
+  document.getElementById("ls-inv").innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <h2>🌾 Termény leltár és éves hiány (${state.activeYear} alapon)</h2>
+        <button class="btn btn-primary" onclick="addCustomFeedItem()">+ Új termény hozzáadása</button>
+      </div>
+      <p class="hint" style="margin-top:0;">Bármilyen új takarmányt/terményt felvehetsz szabad elnevezéssel (pl. <i>Cukorrépaszelet, Zabszéna, Takarmányrépa, Szalma</i>). Az új tételek azonnal megjelennek a lenti beszerzési naplóban is.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Alapanyag / Termény</th><th class="center">Me.</th><th class="num">Nyitó</th>
+              <th class="num">Beszerzett (össz.)</th><th class="num">Kiadott</th>
+              <th class="num">Aktuális készlet</th><th class="num">${state.activeYear} igény</th>
+              <th class="num">Hiány</th><th class="num">Beszerzés értéke</th><th></th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>🧾 Termény beszerzési napló (Összesen: ${fmt(totPurchaseQty, 0)} egység | ${fmt(totPurchaseFt, 0)} Ft)</h2>
+        <button class="btn btn-primary" onclick="addFeedPurchase()">+ Új beszerzés rögzítése</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Dátum</th><th>Alapanyag</th><th class="num">Mennyiség</th>
+              <th class="num">Egységár (Ft)</th><th class="num">Összesen (Ft)</th>
+              <th>Szállító / Megjegyzés</th><th></th>
+            </tr>
+          </thead>
+          <tbody>
+            ${purchaseRows}
+            <tr class="total-row">
+              <td colspan="2">BESZERZÉSEK ÖSSZESEN</td>
+              <td class="num">${fmt(totPurchaseQty, 0)}</td>
+              <td></td>
+              <td class="num">${fmt(totPurchaseFt, 0)} Ft</td>
+              <td colspan="2"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function addCustomFeedItem() {
+  const newName = prompt("Add meg az új termény / takarmány nevét (pl. Cukorrépaszelet, Zabszéna, Szalma):");
+  if (!newName || !newName.trim()) return;
+  const cleanName = newName.trim();
+  if (state.feedStock.some(s => s.name.toLowerCase() === cleanName.toLowerCase())) {
+    alert("Ilyen nevű tétel már szerepel a termény leltárban!");
+    return;
+  }
+  state.feedStock.push({
+    name: cleanName,
+    unit: "kg",
+    opening: 0,
+    used: 0,
+    customNeed: 0,
+    coreIndex: null
+  });
+  scheduleSave();
+  renderAll();
+}
+
+function renameFeedItem(idx, newName) {
+  const clean = (newName || "").trim();
+  if (!clean) return;
+  const oldName = state.feedStock[idx].name;
+  state.feedStock[idx].name = clean;
+  (state.feedPurchases || []).forEach(p => { if (p.item === oldName) p.item = clean; });
+  scheduleSave();
+  renderAll();
+}
+
+function deleteFeedItem(idx) {
+  const item = state.feedStock[idx];
+  if (!confirm(`Biztosan törlöd a(z) "${item.name}" tételt a termény leltárból?`)) return;
+  state.feedStock.splice(idx, 1);
+  scheduleSave();
+  renderAll();
+}
+
+function addFeedPurchase() {
+  const first = (state.feedStock || [])[0] || { name: "Kukorica" };
+  state.feedPurchases.unshift({
+    date: new Date().toISOString().slice(0, 10),
+    item: first.name,
+    qty: 100,
+    unitPrice: 80,
+    note: ""
+  });
+  scheduleSave();
+  renderAll();
+}
+
+// ============================================================================
+// 3. DAILY ANIMAL PRODUCTION (DYNAMIC COLUMNS: ADD / RENAME / DELETE)
+// ============================================================================
+function renderAnimalProd() {
+  const cols = state.animalProdCols || [];
+  const yearsSet = new Set([String(state.activeYear)]);
+  (state.animalProd || []).forEach(r => {
+    if (r.date && r.date.length >= 4) yearsSet.add(r.date.slice(0, 4));
+  });
+  const yearList = Array.from(yearsSet).sort().reverse();
+
+  const visibleRows = (state.animalProd || [])
+    .map((r, origIdx) => ({ r, origIdx }))
+    .filter(({ r }) => prodYearFilter === "ALL" || (r.date && r.date.startsWith(prodYearFilter)));
+
+  // Column totals
+  const colTotals = {};
+  cols.forEach(c => {
+    colTotals[c.key] = visibleRows.reduce((a, { r }) => a + (Number(r[c.key]) || 0), 0);
+  });
+
+  // Summary chips in header
+  const summaryText = cols.map(c => `${c.label}: ${fmt(colTotals[c.key], c.unit === "db" ? 0 : 1)}`).join(" | ");
+
+  const colEditorHtml = showColEditor ? `
+    <div class="col-manager">
+      <div style="font-size:0.84rem; font-weight:700; margin-bottom:6px; color:var(--green-dark);">Termelési oszlopok / elemek kezelése (törlés vagy új felvétele):</div>
+      <div class="col-chip-list">
+        ${cols.map((c, cIdx) => `
+          <span class="col-chip">
+            <b>${esc(c.label)}</b> <span class="hint">(${esc(c.rawCategory || c.label)})</span>
+            <button title="Oszlop törlése" onclick="deleteAnimalProdCol(${cIdx})">✕</button>
+          </span>
+        `).join("")}
+      </div>
+      <div class="inline-add-form">
+        <input type="text" id="newProdColName" placeholder="Új elem neve (pl. Csipke tej, Fürjtojás)" />
+        <input type="text" id="newProdColUnit" value="L" placeholder="Me. (L, db, kg)" style="max-width:95px;" />
+        <select id="newProdColCat">
+          <option value="Nyers tehéntej">→ Nyers tehéntej készletbe</option>
+          <option value="Kecsketej">→ Kecsketej készletbe</option>
+          <option value="Tyúktojás">→ Tyúktojás készletbe</option>
+          <option value="Kacsatojás">→ Kacsatojás készletbe</option>
+          <option value="__OWN__">→ Saját új termékként (Feldolgozás/Eladás)</option>
+        </select>
+        <button class="btn btn-primary" onclick="addAnimalProdCol()">+ Oszlop hozzáadása</button>
+      </div>
+    </div>
+  ` : "";
+
+  const headCols = cols.map(c => `<th class="num">${esc(c.label)}</th>`).join("");
+  const rowsHtml = visibleRows.map(({ r, origIdx }) => {
+    const valCells = cols.map(c => {
+      const step = c.unit === "db" ? "1" : "0.5";
+      const val = r[c.key] !== undefined && r[c.key] !== null ? r[c.key] : 0;
+      return `<td><input type="number" step="${step}" value="${val}" onchange="state.animalProd[${origIdx}]['${esc(c.key)}']=+this.value;scheduleSave();renderAll();" /></td>`;
+    }).join("");
+    return `<tr>
+      <td><input type="date" value="${r.date || ""}" onchange="state.animalProd[${origIdx}].date=this.value;scheduleSave();renderAnimalProd();" /></td>
+      ${valCells}
+      <td><input type="text" value="${esc(r.note)}" onchange="state.animalProd[${origIdx}].note=this.value;scheduleSave();" /></td>
+      <td><button class="btn btn-danger" onclick="state.animalProd.splice(${origIdx},1);scheduleSave();renderAll();">✕</button></td>
+    </tr>`;
+  }).join("");
+
+  const totalCells = cols.map(c => `<td class="num">${fmt(colTotals[c.key], c.unit === "db" ? 0 : 1)} ${esc(c.unit)}</td>`).join("");
+
+  document.getElementById("ls-prod").innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <h2>🥛 Napi termelés (${visibleRows.length} nap)</h2>
+        <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+          <select style="width:auto; min-width:110px;" onchange="prodYearFilter=this.value;renderAnimalProd();">
+            <option value="ALL" ${prodYearFilter === "ALL" ? "selected" : ""}>Minden év</option>
+            ${yearList.map(y => `<option value="${y}" ${prodYearFilter === y ? "selected" : ""}>Csak ${y}</option>`).join("")}
+          </select>
+          <button class="btn" onclick="showColEditor=!showColEditor;renderAnimalProd();">⚙️ Oszlopok hozzáadása / törlése</button>
+          <button class="btn btn-primary" onclick="addAnimalProdRow()">+ Mai nap rögzítése</button>
+        </div>
+      </div>
+      ${colEditorHtml}
+      <p class="hint" style="margin-top:0;">${esc(summaryText)}</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Dátum</th>
+              ${headCols}
+              <th>Megjegyzés</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+            <tr class="total-row">
+              <td>ÖSSZESEN</td>
+              ${totalCells}
+              <td colspan="2"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function addAnimalProdCol() {
+  const nameEl = document.getElementById("newProdColName");
+  const unitEl = document.getElementById("newProdColUnit");
+  const catEl = document.getElementById("newProdColCat");
+  const rawName = (nameEl.value || "").trim();
+  const unit = (unitEl.value || "db").trim();
+  if (!rawName) {
+    alert("Add meg az új termelési elem nevét (pl. Csipke tej vagy Fürjtojás)!");
+    return;
+  }
+  const label = rawName.includes("(") ? rawName : `${rawName} (${unit})`;
+  const rawCategory = catEl.value === "__OWN__" ? rawName : catEl.value;
+  const key = "col_" + Date.now().toString(36) + "_" + Math.floor(Math.random() * 1000);
+
+  state.animalProdCols.push({ key, label, unit, rawCategory });
+  (state.animalProd || []).forEach(r => { if (r[key] === undefined) r[key] = 0; });
+  scheduleSave();
+  renderAll();
+}
+
+function deleteAnimalProdCol(cIdx) {
+  const col = state.animalProdCols[cIdx];
+  if (state.animalProdCols.length <= 1) {
+    alert("Legalább egy termelési oszlopnak maradnia kell!");
+    return;
+  }
+  if (!confirm(`Biztosan törlöd a(z) "${col.label}" oszlopot a napi termelésből?`)) return;
+  state.animalProdCols.splice(cIdx, 1);
+  scheduleSave();
+  renderAll();
+}
+
+function addAnimalProdRow() {
+  const row = { date: new Date().toISOString().slice(0, 10), note: "" };
+  (state.animalProdCols || []).forEach(c => row[c.key] = 0);
+  state.animalProd.unshift(row);
+  scheduleSave();
+  renderAll();
+}
+
+// ============================================================================
+// 4. GARDEN (PLAN BY YEAR + LOG + EXTENSIBLE INVENTORY + HARVEST)
+// ============================================================================
+function renderGardenPlan() {
+  const gYr = state.gardenViewYear || state.planYear;
+  const yrKey = String(gYr);
+  const plan = ensureGardenYear(state, gYr);
+
+  let totBeds = 0, totM2 = 0, totDrip = 0, totComp = 0;
+  const rows = plan.map((g, idx) => {
+    const m2 = (Number(g.count) || 0) * (Number(g.len) || 0) * (Number(g.wid) || 0);
+    const dripM = (Number(g.count) || 0) * (Number(g.len) || 0) * (Number(g.drip) || 0);
+    const compL = m2 * (Number(g.comp) || 0);
+    totBeds += Number(g.count) || 0;
+    totM2 += m2;
+    totDrip += dripM;
+    totComp += compL;
+    return `<tr>
+      <td><input type="text" value="${esc(g.bed)}" onchange="state.gardenPlansByYear['${yrKey}'][${idx}].bed=this.value;scheduleSave();renderAll();" /></td>
+      <td><input type="text" value="${esc(g.area)}" onchange="state.gardenPlansByYear['${yrKey}'][${idx}].area=this.value;scheduleSave();" /></td>
+      <td><input type="number" step="1" value="${g.count}" onchange="state.gardenPlansByYear['${yrKey}'][${idx}].count=+this.value;scheduleSave();renderAll();" /></td>
+      <td><input type="number" step="1" value="${g.len}" onchange="state.gardenPlansByYear['${yrKey}'][${idx}].len=+this.value;scheduleSave();renderAll();" /></td>
+      <td class="num">${fmt(m2, 0)} m²</td>
+      <td><select onchange="state.gardenPlansByYear['${yrKey}'][${idx}].type=this.value;scheduleSave();">
+        <option ${g.type === 'Főkultúra' ? 'selected' : ''}>Főkultúra</option>
+        <option ${g.type === 'Másodvetemény' ? 'selected' : ''}>Másodvetemény</option>
+      </select></td>
+      <td><input type="text" value="${esc(g.crop)}" onchange="state.gardenPlansByYear['${yrKey}'][${idx}].crop=this.value;scheduleSave();" /></td>
+      <td><input type="date" value="${g.sow || ''}" onchange="state.gardenPlansByYear['${yrKey}'][${idx}].sow=this.value;scheduleSave();" /></td>
+      <td><input type="date" value="${g.harv || ''}" onchange="state.gardenPlansByYear['${yrKey}'][${idx}].harv=this.value;scheduleSave();" /></td>
+      <td class="num">${fmt(dripM, 0)} m</td>
+      <td class="num">${fmt(compL, 0)} L</td>
+      <td><button class="btn btn-danger" onclick="state.gardenPlansByYear['${yrKey}'].splice(${idx},1);scheduleSave();renderAll();">✕</button></td>
+    </tr>`;
+  }).join("");
+
+  document.getElementById("gd-plan").innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <div style="display:flex; align-items:center; flex-wrap:wrap; gap:10px;">
+          <h2>🗺️ Biointenzív vetésterv – ${gYr} (${totBeds} ágyás | ${fmt(totM2,0)} m² | ${fmt(totComp/1000,1)} m³ komposzt)</h2>
+          <div class="year-stepper">
+            <button class="step-btn" onclick="stepGardenYear(-1)" title="Előző év">◀</button>
+            <strong>${gYr}</strong>
+            <button class="step-btn" onclick="stepGardenYear(1)" title="Következő év">▶</button>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="state.gardenPlansByYear['${yrKey}'].push({bed:'Új ágyás',area:'1. Terület',count:1,len:16,wid:0.75,type:'Főkultúra',crop:'',sow:'${yrKey}-04-01',harv:'${yrKey}-06-15',end:'${yrKey}-09-30',drip:2,comp:8});scheduleSave();renderAll();">+ Új vetéssor</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ágyás</th><th>Terület</th><th class="num">Ágyás db</th><th class="num">Hossz (m)</th>
+              <th class="num">Felület</th><th>Kultúra</th><th>Növény</th><th>Vetés</th><th>Szüret</th>
+              <th class="num">Csepegtető</th><th class="num">Komposzt</th><th></th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderGardenLog() {
+  const itemOpts = state.gardenInv.map(i => `<option value="${esc(i.name)}">${esc(i.name)}</option>`).join("");
+  const rows = state.gardenLog.map((l, idx) => `<tr>
+    <td><input type="date" value="${l.date}" onchange="state.gardenLog[${idx}].date=this.value;scheduleSave();" /></td>
+    <td><input type="text" value="${esc(l.bed)}" onchange="state.gardenLog[${idx}].bed=this.value;scheduleSave();" /></td>
+    <td><input type="text" value="${esc(l.work)}" onchange="state.gardenLog[${idx}].work=this.value;scheduleSave();" /></td>
+    <td><input type="number" step="0.5" value="${l.hours}" onchange="state.gardenLog[${idx}].hours=+this.value;scheduleSave();" /></td>
+    <td><select onchange="state.gardenLog[${idx}].item=this.value;scheduleSave();renderGardenInv();"><option value="">— Nincs input —</option>${itemOpts.replace(`value="${esc(l.item)}"`, `value="${esc(l.item)}" selected`)}</select></td>
+    <td><input type="number" step="1" value="${l.qty}" onchange="state.gardenLog[${idx}].qty=+this.value;scheduleSave();renderGardenInv();" /></td>
+    <td><input type="text" value="${esc(l.note)}" onchange="state.gardenLog[${idx}].note=this.value;scheduleSave();" /></td>
+    <td><button class="btn btn-danger" onclick="state.gardenLog.splice(${idx},1);scheduleSave();renderGardenLog();renderGardenInv();">✕</button></td>
+  </tr>`).join("");
+
+  document.getElementById("gd-log").innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <h2>🛠️ Ágyás munka- és inputnapló (automatikusan levonódik a Kertészeti Leltárból)</h2>
+        <button class="btn btn-primary" onclick="state.gardenLog.unshift({date:new Date().toISOString().slice(0,10),bed:'T1-01..06',work:'Ápolás',hours:1,item:'',qty:0,note:''});scheduleSave();renderGardenLog();">+ Új munkanapló</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Dátum</th><th>Ágyás</th><th>Munkafolyamat</th><th class="num">Munkaidő (óra)</th><th>Kijuttatott input</th><th class="num">Mennyiség</th><th>Megjegyzés</th><th></th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderGardenInv() {
+  const boughtMap = getGardenBoughtMap();
+  let totStockValue = 0;
+
+  const rows = state.gardenInv.map((item, idx) => {
+    const used = state.gardenLog.filter(l => l.item === item.name).reduce((a, b) => a + (Number(b.qty) || 0), 0);
+    const bought = boughtMap[item.name] || 0;
+    const curr = (Number(item.opening) || 0) + bought - used;
+    const unitP = Number(item.unitPrice) || 0;
+    const valFt = Math.max(0, curr) * unitP;
+    totStockValue += valFt;
+    const badge = curr <= 0 ? '<span class="badge badge-crit">ELFOGYOTT</span>' : (curr <= item.min ? '<span class="badge badge-warn">RENDELENDŐ</span>' : '<span class="badge badge-ok">RENDBEN</span>');
+    return `<tr>
+      <td><input type="text" value="${esc(item.name)}" onchange="updateGardenInvName(${idx},this.value)" /></td>
+      <td><input type="text" style="width:65px;text-align:center;" value="${esc(item.unit)}" onchange="state.gardenInv[${idx}].unit=this.value;scheduleSave();renderGardenInv();" /></td>
+      <td><input type="number" value="${item.opening}" onchange="state.gardenInv[${idx}].opening=+this.value;scheduleSave();renderGardenInv();" /></td>
+      <td class="num"><b>${fmt(bought, 1)}</b></td>
+      <td class="num">${fmt(used, 1)}</td>
+      <td class="num"><b>${fmt(curr, 1)} ${esc(item.unit)}</b></td>
+      <td><input type="number" step="10" value="${unitP}" onchange="state.gardenInv[${idx}].unitPrice=+this.value;scheduleSave();renderGardenInv();" /></td>
+      <td class="num">${fmt(valFt, 0)} Ft</td>
+      <td class="center">${badge}</td>
+      <td><button class="btn btn-danger" onclick="state.gardenInv.splice(${idx},1);scheduleSave();renderGardenInv();renderGardenLog();">✕</button></td>
+    </tr>`;
+  }).join("");
+
+  const itemOpts = state.gardenInv.map(i => `<option value="${esc(i.name)}">${esc(i.name)}</option>`).join("");
+  let totGPurchaseFt = 0;
+  const gPurchaseRows = (state.gardenPurchases || []).map((p, idx) => {
+    const sub = (Number(p.qty) || 0) * (Number(p.unitPrice) || 0);
+    totGPurchaseFt += sub;
+    return `<tr>
+      <td><input type="date" value="${p.date || ""}" onchange="state.gardenPurchases[${idx}].date=this.value;scheduleSave();" /></td>
+      <td><select onchange="state.gardenPurchases[${idx}].item=this.value;scheduleSave();renderGardenInv();">${itemOpts.replace(`value="${esc(p.item)}"`, `value="${esc(p.item)}" selected`)}</select></td>
+      <td><input type="number" step="1" value="${p.qty}" onchange="state.gardenPurchases[${idx}].qty=+this.value;scheduleSave();renderGardenInv();" /></td>
+      <td><input type="number" step="10" value="${p.unitPrice}" onchange="state.gardenPurchases[${idx}].unitPrice=+this.value;scheduleSave();renderGardenInv();" /></td>
+      <td class="num"><b>${fmt(sub, 0)} Ft</b></td>
+      <td><input type="text" value="${esc(p.note)}" onchange="state.gardenPurchases[${idx}].note=this.value;scheduleSave();" /></td>
+      <td><button class="btn btn-danger" onclick="state.gardenPurchases.splice(${idx},1);scheduleSave();renderGardenInv();">✕</button></td>
+    </tr>`;
+  }).join("");
+
+  document.getElementById("gd-inv").innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <h2>📦 Kertészeti anyagkészlet (Készletérték: ${fmt(totStockValue, 0)} Ft)</h2>
+        <button class="btn btn-primary" onclick="state.gardenInv.push({name:'Új kertészeti tétel',unit:'db',opening:0,min:5,unitPrice:0});scheduleSave();renderGardenInv();renderGardenLog();">+ Új tétel hozzáadása</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tétel megnevezése</th><th class="center">Me.</th><th class="num">Nyitó</th>
+              <th class="num">Beszerzett</th><th class="num">Felhasznált</th><th class="num">Aktuális készlet</th>
+              <th class="num">Egységár (Ft)</th><th class="num">Készletérték</th><th class="center">Státusz</th><th></th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>🧾 Kertészeti beszerzési napló (Összesen: ${fmt(totGPurchaseFt, 0)} Ft)</h2>
+        <button class="btn btn-primary" onclick="addGardenPurchase()">+ Új kertészeti beszerzés</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Dátum</th><th>Tétel</th><th class="num">Mennyiség</th>
+              <th class="num">Beszerzési egységár (Ft)</th><th class="num">Összérték (Ft)</th>
+              <th>Beszállító / Megjegyzés</th><th></th>
+            </tr>
+          </thead>
+          <tbody>
+            ${gPurchaseRows}
+            <tr class="total-row">
+              <td colspan="4">BESZERZÉSEK ÖSSZESEN</td>
+              <td class="num">${fmt(totGPurchaseFt, 0)} Ft</td>
+              <td colspan="2"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function updateGardenInvName(idx, newName) {
+  const oldName = state.gardenInv[idx].name;
+  state.gardenInv[idx].name = newName;
+  (state.gardenPurchases || []).forEach(p => { if (p.item === oldName) p.item = newName; });
+  (state.gardenLog || []).forEach(l => { if (l.item === oldName) l.item = newName; });
+  scheduleSave();
+  renderGardenInv();
+  renderGardenLog();
+}
+
+function addGardenPurchase() {
+  const first = state.gardenInv[0] || { name: "Komposzt", unitPrice: 0 };
+  state.gardenPurchases.unshift({
+    date: new Date().toISOString().slice(0, 10),
+    item: first.name,
+    qty: 1,
+    unitPrice: Number(first.unitPrice) || 0,
+    note: ""
+  });
+  scheduleSave();
+  renderGardenInv();
+}
+
+function renderGardenHarvest() {
+  const rows = state.gardenHarvest.map((h, idx) => `<tr>
+    <td><input type="date" value="${h.date}" onchange="state.gardenHarvest[${idx}].date=this.value;scheduleSave();" /></td>
+    <td><input type="text" value="${esc(h.crop)}" onchange="state.gardenHarvest[${idx}].crop=this.value;scheduleSave();renderAll();" /></td>
+    <td><input type="number" step="0.5" value="${h.qty}" onchange="state.gardenHarvest[${idx}].qty=+this.value;scheduleSave();renderAll();" /></td>
+    <td><input type="text" value="${esc(h.unit)}" onchange="state.gardenHarvest[${idx}].unit=this.value;scheduleSave();renderAll();" /></td>
+    <td><input type="text" value="${esc(h.note)}" onchange="state.gardenHarvest[${idx}].note=this.value;scheduleSave();" /></td>
+    <td><button class="btn btn-danger" onclick="state.gardenHarvest.splice(${idx},1);scheduleSave();renderAll();">✕</button></td>
+  </tr>`).join("");
+
+  const totKg = state.gardenHarvest.filter(h => h.unit === "kg").reduce((a, b) => a + (Number(b.qty) || 0), 0);
+  document.getElementById("gd-harv").innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <h2>🧺 Szüreti napló (Összesen: ${fmt(totKg, 1)} kg)</h2>
+        <button class="btn btn-primary" onclick="state.gardenHarvest.unshift({date:new Date().toISOString().slice(0,10),crop:'',qty:0,unit:'kg',note:''});scheduleSave();renderAll();">+ Új szüret</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Dátum</th><th>Növény</th><th class="num">Mennyiség</th><th>Me.</th><th>Megjegyzés</th><th></th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================================
+// 5. PROCESSING (RAW MATERIAL BALANCE + BATCHES + WORK/INPUT LOG + INVENTORY)
+// ============================================================================
+function renderProcessing() {
+  renderProcBatchesAndBalance();
+  renderProcLog();
+  renderProcInv();
+}
+
+function renderProcBatchesAndBalance() {
+  const rawBal = getRawMaterialBalance();
+  const soldMap = getSoldByProductMap();
+  const cats = ["Tejfeldolgozás", "Húsfeldolgozás", "Zöldség/Gyümölcs tartósítás", "Tészta / Pékség", "Sör / Cefre", "Egyéb"];
+  const stats = ["Érlelés alatt", "Kész / Raktáron", "Értékesítve", "Saját fogyasztás"];
+
+  const balRows = rawBal.map(r => {
+    const pct = Math.round(r.procPct);
+    const remBadge = r.remaining < 0
+      ? `<span class="badge badge-crit">${fmt(r.remaining, 1)} ${esc(r.unit)} (túllépés!)</span>`
+      : `<b>${fmt(r.remaining, 1)} ${esc(r.unit)}</b>`;
+    return `<tr>
+      <td><b>${esc(r.name)}</b> <span class="hint">(${esc(r.source)})</span></td>
+      <td class="num">${fmt(r.produced, 1)} ${esc(r.unit)}</td>
+      <td class="num"><b>${fmt(r.processed, 1)} ${esc(r.unit)}</b></td>
+      <td class="num">${fmt(r.soldDirect, 1)} ${esc(r.unit)}</td>
+      <td class="num">${remBadge}</td>
+      <td style="min-width:130px;">
+        <div style="display:flex; justify-content:space-between; font-size:0.78rem;">
+          <span>Feldolgozva:</span><b>${r.produced > 0 ? pct + "%" : "—"}</b>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      </td>
+    </tr>`;
+  }).join("");
+
+  const rawDatalist = `<datalist id="rawMaterialOptions">${rawBal.map(r => `<option value="${esc(r.name)}"></option>`).join("")}<option value="Sertéshús (vegyes)"></option></datalist>`;
+
+  const usedByProd = {};
+  const procRows = state.processing.map((p, idx) => {
+    const yld = p.rawQty > 0 ? (p.prodQty / p.rawQty) * 100 : 0;
+    const ratio = p.prodQty > 0 ? (p.rawQty / p.prodQty) : 0;
+    const totSold = soldMap[p.prod] || 0;
+    const prevAlloc = usedByProd[p.prod] || 0;
+    const batchSold = Math.min(Number(p.prodQty) || 0, Math.max(0, totSold - prevAlloc));
+    usedByProd[p.prod] = prevAlloc + batchSold;
+    const batchRem = Math.max(0, (Number(p.prodQty) || 0) - batchSold);
+
+    return `<tr>
+      <td><input type="text" value="${esc(p.batch)}" onchange="state.processing[${idx}].batch=this.value;scheduleSave();renderProcLog();" /></td>
+      <td><input type="date" value="${p.date}" onchange="state.processing[${idx}].date=this.value;scheduleSave();" /></td>
+      <td><select onchange="state.processing[${idx}].cat=this.value;scheduleSave();renderDashboard();">${cats.map(c => `<option ${p.cat===c?'selected':''}>${c}</option>`).join("")}</select></td>
+      <td><input type="text" list="rawMaterialOptions" value="${esc(p.raw)}" onchange="state.processing[${idx}].raw=this.value;scheduleSave();renderAll();" /></td>
+      <td><input type="number" step="0.5" value="${p.rawQty}" onchange="state.processing[${idx}].rawQty=+this.value;scheduleSave();renderAll();" /></td>
+      <td><input type="text" style="width:46px;" value="${esc(p.rawUnit)}" onchange="state.processing[${idx}].rawUnit=this.value;scheduleSave();" /></td>
+      <td><input type="text" value="${esc(p.prod)}" onchange="state.processing[${idx}].prod=this.value;scheduleSave();renderAll();" /></td>
+      <td><input type="number" step="0.1" value="${p.prodQty}" onchange="state.processing[${idx}].prodQty=+this.value;scheduleSave();renderAll();" /></td>
+      <td><input type="text" style="width:46px;" value="${esc(p.prodUnit)}" onchange="state.processing[${idx}].prodUnit=this.value;scheduleSave();renderAll();" /></td>
+      <td class="num"><b>${fmt(yld, 1)}%</b></td>
+      <td class="num">${fmt(ratio, 2)}</td>
+      <td><select onchange="state.processing[${idx}].status=this.value;scheduleSave();renderAll();">${stats.map(s => `<option ${p.status===s?'selected':''}>${s}</option>`).join("")}</select></td>
+      <td class="num">${fmt(batchSold, 1)}</td>
+      <td class="num"><b>${fmt(batchRem, 1)} ${esc(p.prodUnit)}</b></td>
+      <td><input type="text" value="${esc(p.note)}" onchange="state.processing[${idx}].note=this.value;scheduleSave();renderDashboard();" /></td>
+      <td><button class="btn btn-danger" onclick="state.processing.splice(${idx},1);scheduleSave();renderAll();">✕</button></td>
+    </tr>`;
+  }).join("");
+
+  document.getElementById("pr-batch").innerHTML = `
+    ${rawDatalist}
+    <div class="card">
+      <div class="card-header">
+        <h2>📊 Alapanyag-mérleg (Megtermelt vs. Feldolgozott mennyiség)</h2>
+      </div>
+      <p class="hint" style="margin-top:0;">Automatikusan összeveti az <b>Állat Termelés</b> és a <b>Kert Szüret</b> lapokon rögzített mennyiségeket az alábbi gyártási tételekben felhasznált alapanyagokkal.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Alapanyag</th><th class="num">Megtermelt</th><th class="num">Feldolgozva</th>
+              <th class="num">Nyersen eladva</th><th class="num">Maradék készlet</th><th>Feldolgozottság</th>
+            </tr>
+          </thead>
+          <tbody>${balRows}</tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>🧀 Gyártási és érlelési tételek</h2>
+        <button class="btn btn-primary" onclick="addProcessingRow()">+ Új gyártási tétel</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tételszám</th><th>Dátum</th><th>Kategória</th><th>Alapanyag</th>
+              <th class="num">Alap. menny.</th><th>Me.</th><th>Késztermék neve</th>
+              <th class="num">Kész menny.</th><th>Me.</th><th class="num">Kihozatal %</th>
+              <th class="num">Alap / 1 kész</th><th>Státusz</th><th class="num">Eladva</th>
+              <th class="num">Raktáron</th><th>Érlelés / Recept megjegyzés</th><th></th>
+            </tr>
+          </thead>
+          <tbody>${procRows}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function addProcessingRow() {
+  const num = String(state.processing.length + 1).padStart(3, "0");
+  state.processing.unshift({
+    batch: `FD-${state.activeYear}-${num}`,
+    date: new Date().toISOString().slice(0, 10),
+    cat: "Tejfeldolgozás",
+    raw: "Nyers tehéntej",
+    rawQty: 20,
+    rawUnit: "L",
+    prod: "Új tejtermék",
+    prodQty: 2.2,
+    prodUnit: "kg",
+    status: "Érlelés alatt",
+    stock: 2.2,
+    note: ""
+  });
+  scheduleSave();
+  renderAll();
+}
+
+function renderProcLog() {
+  const batchOpts = state.processing.map(p => `<option value="${esc(p.batch)}">${esc(p.batch)} (${esc(p.prod)})</option>`).join("");
+  const itemOpts = state.procInv.map(i => `<option value="${esc(i.name)}">${esc(i.name)}</option>`).join("");
+
+  let totHours = 0;
+  const rows = (state.procLog || []).map((l, idx) => {
+    totHours += Number(l.hours) || 0;
+    return `<tr>
+      <td><input type="date" value="${l.date || ""}" onchange="state.procLog[${idx}].date=this.value;scheduleSave();" /></td>
+      <td><select onchange="state.procLog[${idx}].batch=this.value;scheduleSave();"><option value="">— Általános —</option>${batchOpts.replace(`value="${esc(l.batch)}"`, `value="${esc(l.batch)}" selected`)}</select></td>
+      <td><input type="text" value="${esc(l.work)}" onchange="state.procLog[${idx}].work=this.value;scheduleSave();" /></td>
+      <td><input type="number" step="0.5" value="${l.hours}" onchange="state.procLog[${idx}].hours=+this.value;scheduleSave();renderProcLog();" /></td>
+      <td><select onchange="state.procLog[${idx}].item=this.value;scheduleSave();renderProcInv();"><option value="">— Nincs segédanyag —</option>${itemOpts.replace(`value="${esc(l.item)}"`, `value="${esc(l.item)}" selected`)}</select></td>
+      <td><input type="number" step="1" value="${l.qty}" onchange="state.procLog[${idx}].qty=+this.value;scheduleSave();renderProcInv();" /></td>
+      <td><input type="text" value="${esc(l.note)}" onchange="state.procLog[${idx}].note=this.value;scheduleSave();" /></td>
+      <td><button class="btn btn-danger" onclick="state.procLog.splice(${idx},1);scheduleSave();renderProcLog();renderProcInv();">✕</button></td>
+    </tr>`;
+  }).join("");
+
+  document.getElementById("pr-log").innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <h2>🛠️ Feldolgozási munka- és segédanyag-napló (Össz. munkaidő: ${fmt(totHours, 1)} óra)</h2>
+        <button class="btn btn-primary" onclick="state.procLog.unshift({date:new Date().toISOString().slice(0,10),batch:'',work:'Sajtkészítés / Forgatás',hours:1.5,item:'',qty:0,note:''});scheduleSave();renderProcLog();">+ Új munkanapló</button>
+      </div>
+      <p class="hint" style="margin-top:0;">A kiválasztott segédanyagok és csomagolóanyagok (oltó, kultúra, só, tasak, címke) automatikusan levonódnak a Feldolgozási Leltárból.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Dátum</th><th>Tételszám</th><th>Munkafolyamat</th><th class="num">Munkaidő (óra)</th>
+              <th>Felhasznált segédanyag</th><th class="num">Mennyiség</th><th>Megjegyzés</th><th></th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderProcInv() {
+  const boughtMap = getProcBoughtMap();
+  let totStockVal = 0;
+
+  const rows = (state.procInv || []).map((item, idx) => {
+    const used = (state.procLog || []).filter(l => l.item === item.name).reduce((a, b) => a + (Number(b.qty) || 0), 0);
+    const bought = boughtMap[item.name] || 0;
+    const curr = (Number(item.opening) || 0) + bought - used;
+    const unitP = Number(item.unitPrice) || 0;
+    const valFt = Math.max(0, curr) * unitP;
+    totStockVal += valFt;
+    const badge = curr <= 0 ? '<span class="badge badge-crit">ELFOGYOTT</span>' : (curr <= item.min ? '<span class="badge badge-warn">RENDELENDŐ</span>' : '<span class="badge badge-ok">RENDBEN</span>');
+    return `<tr>
+      <td><input type="text" value="${esc(item.name)}" onchange="updateProcInvName(${idx},this.value)" /></td>
+      <td><input type="text" style="width:65px;text-align:center;" value="${esc(item.unit)}" onchange="state.procInv[${idx}].unit=this.value;scheduleSave();renderProcInv();" /></td>
+      <td><input type="number" value="${item.opening}" onchange="state.procInv[${idx}].opening=+this.value;scheduleSave();renderProcInv();" /></td>
+      <td class="num"><b>${fmt(bought, 1)}</b></td>
+      <td class="num">${fmt(used, 1)}</td>
+      <td class="num"><b>${fmt(curr, 1)} ${esc(item.unit)}</b></td>
+      <td><input type="number" step="10" value="${unitP}" onchange="state.procInv[${idx}].unitPrice=+this.value;scheduleSave();renderProcInv();" /></td>
+      <td class="num">${fmt(valFt, 0)} Ft</td>
+      <td class="center">${badge}</td>
+      <td><button class="btn btn-danger" onclick="state.procInv.splice(${idx},1);scheduleSave();renderProcInv();renderProcLog();">✕</button></td>
+    </tr>`;
+  }).join("");
+
+  const itemOpts = (state.procInv || []).map(i => `<option value="${esc(i.name)}">${esc(i.name)}</option>`).join("");
+  let totPPurchaseFt = 0;
+  const pPurchaseRows = (state.procPurchases || []).map((p, idx) => {
+    const sub = (Number(p.qty) || 0) * (Number(p.unitPrice) || 0);
+    totPPurchaseFt += sub;
+    return `<tr>
+      <td><input type="date" value="${p.date || ""}" onchange="state.procPurchases[${idx}].date=this.value;scheduleSave();" /></td>
+      <td><select onchange="state.procPurchases[${idx}].item=this.value;scheduleSave();renderProcInv();">${itemOpts.replace(`value="${esc(p.item)}"`, `value="${esc(p.item)}" selected`)}</select></td>
+      <td><input type="number" step="1" value="${p.qty}" onchange="state.procPurchases[${idx}].qty=+this.value;scheduleSave();renderProcInv();" /></td>
+      <td><input type="number" step="10" value="${p.unitPrice}" onchange="state.procPurchases[${idx}].unitPrice=+this.value;scheduleSave();renderProcInv();" /></td>
+      <td class="num"><b>${fmt(sub, 0)} Ft</b></td>
+      <td><input type="text" value="${esc(p.note)}" onchange="state.procPurchases[${idx}].note=this.value;scheduleSave();" /></td>
+      <td><button class="btn btn-danger" onclick="state.procPurchases.splice(${idx},1);scheduleSave();renderProcInv();">✕</button></td>
+    </tr>`;
+  }).join("");
+
+  document.getElementById("pr-inv").innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <h2>📦 Feldolgozási segéd- és csomagolóanyag leltár (Készletérték: ${fmt(totStockVal, 0)} Ft)</h2>
+        <button class="btn btn-primary" onclick="state.procInv.push({name:'Új segédanyag',unit:'db',opening:0,min:5,unitPrice:0});scheduleSave();renderProcInv();renderProcLog();">+ Új tétel hozzáadása</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tétel</th><th class="center">Me.</th><th class="num">Nyitó</th>
+              <th class="num">Beszerzett</th><th class="num">Felhasznált</th><th class="num">Aktuális készlet</th>
+              <th class="num">Egységár (Ft)</th><th class="num">Készletérték</th><th class="center">Státusz</th><th></th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>🧾 Feldolgozási beszerzési napló (Összesen: ${fmt(totPPurchaseFt, 0)} Ft)</h2>
+        <button class="btn btn-primary" onclick="addProcPurchase()">+ Új beszerzés</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Dátum</th><th>Tétel</th><th class="num">Mennyiség</th>
+              <th class="num">Egységár (Ft)</th><th class="num">Összérték (Ft)</th>
+              <th>Szállító / Megjegyzés</th><th></th>
+            </tr>
+          </thead>
+          <tbody>
+            ${pPurchaseRows}
+            <tr class="total-row">
+              <td colspan="4">BESZERZÉSEK ÖSSZESEN</td>
+              <td class="num">${fmt(totPPurchaseFt, 0)} Ft</td>
+              <td colspan="2"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function updateProcInvName(idx, newName) {
+  const oldName = state.procInv[idx].name;
+  state.procInv[idx].name = newName;
+  (state.procPurchases || []).forEach(p => { if (p.item === oldName) p.item = newName; });
+  (state.procLog || []).forEach(l => { if (l.item === oldName) l.item = newName; });
+  scheduleSave();
+  renderProcInv();
+  renderProcLog();
+}
+
+function addProcPurchase() {
+  const first = state.procInv[0] || { name: "Tejoltó (folyékony)", unitPrice: 0 };
+  state.procPurchases.unshift({
+    date: new Date().toISOString().slice(0, 10),
+    item: first.name,
+    qty: 1,
+    unitPrice: Number(first.unitPrice) || 0,
+    note: ""
+  });
+  scheduleSave();
+  renderProcInv();
+}
+
+// ============================================================================
+// 6. SALES & FARM BASKETS
+// ============================================================================
+function renderSales() {
+  renderSalesLogAndStock();
+  renderBasketTemplates();
+}
+
+function renderSalesLogAndStock() {
+  const products = getSellableProducts();
+
+  const stockRows = products.map(pr => {
+    const defPrice = Number(state.productPrices[pr.name]) || 0;
+    const bCls = pr.available <= 0 ? "badge-crit" : (pr.status === "Érlelés alatt" ? "badge-warn" : "badge-ok");
+    return `<tr>
+      <td><b>${esc(pr.name)}</b></td>
+      <td><span class="hint">${esc(pr.source)}</span></td>
+      <td class="num">${fmt(pr.totalProduced, 1)} ${esc(pr.unit)}</td>
+      <td class="num">${fmt(pr.sold, 1)} ${esc(pr.unit)}</td>
+      <td class="num"><b>${fmt(pr.available, 1)} ${esc(pr.unit)}</b></td>
+      <td><input type="number" step="50" value="${defPrice}" onchange="state.productPrices['${esc(pr.name)}']=+this.value;scheduleSave();" /></td>
+      <td class="center"><span class="badge ${bCls}">${esc(pr.status)}</span></td>
+    </tr>`;
+  }).join("");
+
+  const basketNames = (state.basketTemplates || []).map(b => b.name);
+  const productNames = products.map(p => p.name);
+
+  let totRev = 0, totPaid = 0;
+  const salesRows = (state.sales || []).map((s, idx) => {
+    const sub = (Number(s.qty) || 0) * (Number(s.unitPrice) || 0);
+    totRev += sub;
+    if (s.status === "Fizetve") totPaid += sub;
+
+    const choiceList = s.type === "Kosár / Csomag" ? basketNames : productNames;
+    const allChoices = choiceList.includes(s.item) ? choiceList : [s.item, ...choiceList];
+    const itemOpts = allChoices.map(c => `<option value="${esc(c)}" ${c === s.item ? "selected" : ""}>${esc(c)}</option>`).join("");
+
+    return `<tr>
+      <td><input type="date" value="${s.date || ""}" onchange="state.sales[${idx}].date=this.value;scheduleSave();" /></td>
+      <td><input type="text" value="${esc(s.customer)}" onchange="state.sales[${idx}].customer=this.value;scheduleSave();" /></td>
+      <td><select onchange="onSaleTypeChange(${idx},this.value)">
+        <option ${s.type === "Kosár / Csomag" ? "selected" : ""}>Kosár / Csomag</option>
+        <option ${s.type === "Egyedi termék" ? "selected" : ""}>Egyedi termék</option>
+      </select></td>
+      <td><select onchange="onSaleItemChange(${idx},this.value)">${itemOpts}</select></td>
+      <td><input type="text" value="${esc(s.details)}" onchange="state.sales[${idx}].details=this.value;scheduleSave();" /></td>
+      <td><input type="number" step="0.1" value="${s.qty}" onchange="state.sales[${idx}].qty=+this.value;scheduleSave();renderAll();" /></td>
+      <td><input type="number" step="50" value="${s.unitPrice}" onchange="state.sales[${idx}].unitPrice=+this.value;scheduleSave();renderAll();" /></td>
+      <td class="num"><b>${fmt(sub, 0)} Ft</b></td>
+      <td><select onchange="state.sales[${idx}].status=this.value;scheduleSave();renderSalesLogAndStock();">
+        <option ${s.status === "Fizetve" ? "selected" : ""}>Fizetve</option>
+        <option ${s.status === "Átadásra vár" ? "selected" : ""}>Átadásra vár</option>
+        <option ${s.status === "Előfizetés" ? "selected" : ""}>Előfizetés</option>
+      </select></td>
+      <td><button class="btn btn-danger" onclick="state.sales.splice(${idx},1);scheduleSave();renderAll();">✕</button></td>
+    </tr>`;
+  }).join("");
+
+  document.getElementById("sl-log").innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <h2>📦 Előállított és elérhető készletek (Élő készletnyilvántartó)</h2>
+      </div>
+      <p class="hint" style="margin-top:0;">Minden kosár-kiszállítás és egyedi értékesítés automatikusan levonódik az elérhető készletből. Itt megadhatod a termékek alapértelmezett egységárát is.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Termék neve</th><th>Forrás / Állapot</th><th class="num">Előállítva</th>
+              <th class="num">Értékesítve</th><th class="num">Elérhető készlet</th>
+              <th class="num">Alap egységár (Ft)</th><th class="center">Státusz</th>
+            </tr>
+          </thead>
+          <tbody>${stockRows}</tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>🧾 Értékesítési és kosár-kiszállítási napló (Össz. bevétel: ${fmt(totRev, 0)} Ft | Fizetve: ${fmt(totPaid, 0)} Ft)</h2>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="addSaleRow('Kosár / Csomag')">+ Kosár értékesítés</button>
+          <button class="btn" onclick="addSaleRow('Egyedi termék')">+ Egyedi termék eladás</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Dátum</th><th>Vevő / Előfizető</th><th>Típus</th><th>Kosár / Termék</th>
+              <th>Kosár tartalma / Részletek</th><th class="num">Mennyiség</th>
+              <th class="num">Egységár (Ft)</th><th class="num">Összesen (Ft)</th>
+              <th>Státusz</th><th></th>
+            </tr>
+          </thead>
+          <tbody>
+            ${salesRows}
+            <tr class="total-row">
+              <td colspan="7">ÉRTÉKESÍTÉS ÖSSZESEN</td>
+              <td class="num">${fmt(totRev, 0)} Ft</td>
+              <td colspan="2"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function getBasketSummaryText(basketName) {
+  const tpl = (state.basketTemplates || []).find(b => b.name === basketName);
+  if (!tpl || !Array.isArray(tpl.items)) return "";
+  return tpl.items.map(i => `${i.qty} ${i.product}`).join(", ");
+}
+
+function onSaleTypeChange(idx, newType) {
+  const row = state.sales[idx];
+  row.type = newType;
+  if (newType === "Kosár / Csomag") {
+    const firstB = (state.basketTemplates || [])[0];
+    row.item = firstB ? firstB.name : "Kis tanyasi csomag";
+    row.details = getBasketSummaryText(row.item);
+    row.qty = 1;
+    row.unitPrice = firstB ? (Number(firstB.price) || 0) : 0;
+  } else {
+    const prods = getSellableProducts();
+    const firstP = prods[0];
+    row.item = firstP ? firstP.name : "Nyers tehéntej";
+    row.details = "";
+    row.qty = 1;
+    row.unitPrice = Number(state.productPrices[row.item]) || 0;
+  }
+  scheduleSave();
+  renderAll();
+}
+
+function onSaleItemChange(idx, newItem) {
+  const row = state.sales[idx];
+  row.item = newItem;
+  if (row.type === "Kosár / Csomag") {
+    const tpl = (state.basketTemplates || []).find(b => b.name === newItem);
+    row.details = getBasketSummaryText(newItem);
+    if (tpl) row.unitPrice = Number(tpl.price) || 0;
+  } else {
+    row.unitPrice = Number(state.productPrices[newItem]) || 0;
+  }
+  scheduleSave();
+  renderAll();
+}
+
+function addSaleRow(type) {
+  if (type === "Kosár / Csomag") {
+    const firstB = (state.basketTemplates || [])[0] || { name: "Kis tanyasi csomag", price: 6500 };
+    state.sales.unshift({
+      date: new Date().toISOString().slice(0, 10),
+      customer: "",
+      type: "Kosár / Csomag",
+      item: firstB.name,
+      details: getBasketSummaryText(firstB.name),
+      qty: 1,
+      unitPrice: Number(firstB.price) || 0,
+      status: "Fizetve"
+    });
+  } else {
+    const prods = getSellableProducts();
+    const firstP = prods[0] || { name: "Nyers tehéntej" };
+    state.sales.unshift({
+      date: new Date().toISOString().slice(0, 10),
+      customer: "",
+      type: "Egyedi termék",
+      item: firstP.name,
+      details: "",
+      qty: 1,
+      unitPrice: Number(state.productPrices[firstP.name]) || 0,
+      status: "Fizetve"
+    });
+  }
+  scheduleSave();
+  renderAll();
+}
+
+function renderBasketTemplates() {
+  const products = getSellableProducts();
+  const prodNames = products.map(p => p.name);
+
+  const cardsHtml = (state.basketTemplates || []).map((b, bIdx) => {
+    const calcSum = (b.items || []).reduce((acc, it) => acc + (Number(it.qty) || 0) * (Number(state.productPrices[it.product]) || 0), 0);
+
+    const itemsHtml = (b.items || []).map((it, iIdx) => {
+      const choices = prodNames.includes(it.product) ? prodNames : [it.product, ...prodNames];
+      const opts = choices.map(c => `<option value="${esc(c)}" ${c === it.product ? "selected" : ""}>${esc(c)}</option>`).join("");
+      return `<div class="basket-item-row">
+        <select onchange="state.basketTemplates[${bIdx}].items[${iIdx}].product=this.value;scheduleSave();renderAll();">${opts}</select>
+        <input type="number" step="0.1" value="${it.qty}" onchange="state.basketTemplates[${bIdx}].items[${iIdx}].qty=+this.value;scheduleSave();renderAll();" />
+        <button class="btn btn-danger" onclick="state.basketTemplates[${bIdx}].items.splice(${iIdx},1);scheduleSave();renderAll();">✕</button>
+      </div>`;
+    }).join("");
+
+    return `<div class="basket-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+        <input type="text" style="font-weight:700;" value="${esc(b.name)}" onchange="updateBasketName(${bIdx},this.value)" />
+        <button class="btn btn-danger" onclick="state.basketTemplates.splice(${bIdx},1);scheduleSave();renderAll();">Törlés</button>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+        <span class="hint" style="white-space:nowrap;">Csomagár (Ft):</span>
+        <input type="number" step="100" value="${b.price}" onchange="state.basketTemplates[${bIdx}].price=+this.value;scheduleSave();renderBasketTemplates();" />
+        <span class="hint" style="white-space:nowrap;">(Tételes érték: ${fmt(calcSum, 0)} Ft)</span>
+      </div>
+      <div style="font-size:0.8rem; font-weight:700; margin-bottom:6px; color:var(--green-dark);">Kosár tartalma (termék + mennyiség):</div>
+      ${itemsHtml}
+      <button class="btn btn-sm" style="margin-top:4px;" onclick="addBasketItem(${bIdx})">+ Termék hozzáadása a kosárhoz</button>
+    </div>`;
+  }).join("");
+
+  document.getElementById("sl-baskets").innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <h2>🧺 Tanyasi kosarak és csomagok tartalmának beállítása</h2>
+        <button class="btn btn-primary" onclick="addBasketTemplate()">+ Új kosártípus létrehozása</button>
+      </div>
+      <p class="hint" style="margin-top:0;">Itt állíthatod be az előfizetéses csomagok pontos tartalmát. Ha az <b>Értékesítési naplóban</b> eladsz egy ilyen kosarat, az itt megadott összes tétel automatikusan levonódik a készletekből.</p>
+      <div class="basket-grid">${cardsHtml}</div>
+    </div>
+  `;
+}
+
+function updateBasketName(bIdx, newName) {
+  const oldName = state.basketTemplates[bIdx].name;
+  state.basketTemplates[bIdx].name = newName;
+  (state.sales || []).forEach(s => {
+    if (s.type === "Kosár / Csomag" && s.item === oldName) s.item = newName;
+  });
+  scheduleSave();
+  renderAll();
+}
+
+function addBasketItem(bIdx) {
+  const prods = getSellableProducts();
+  const firstP = prods[0] ? prods[0].name : "Nyers tehéntej";
+  state.basketTemplates[bIdx].items.push({ product: firstP, qty: 1 });
+  scheduleSave();
+  renderAll();
+}
+
+function addBasketTemplate() {
+  const prods = getSellableProducts();
+  const firstP = prods[0] ? prods[0].name : "Nyers tehéntej";
+  state.basketTemplates.push({
+    name: "Új tanyasi csomag",
+    price: 5000,
+    items: [{ product: firstP, qty: 1 }]
+  });
+  scheduleSave();
+  renderAll();
+}
+
+// ============================================================================
+// 7. ARCHIVE TAB (YEARLY SUMMARIES & SNAPSHOTS)
+// ============================================================================
+function renderArchive() {
+  const list = state.archives || [];
+  const cardsHtml = list.length
+    ? list.map((arch, idx) => {
+        const s = arch.summary || {};
+        const prodList = (s.prodTotals || []).filter(p => p.total > 0)
+          .map(p => `<li><b>${esc(p.label)}:</b> ${fmt(p.total, p.unit === "db" ? 0 : 1)} ${esc(p.unit)}</li>`).join("") || "<li class='hint'>Nem volt naplózott adat</li>";
+        const harvList = (s.harvestTotals || []).filter(h => h.total > 0)
+          .map(h => `<li><b>${esc(h.crop)}:</b> ${fmt(h.total, 1)} ${esc(h.unit)}</li>`).join("") || "<li class='hint'>Nem volt szüreti adat</li>";
+        const ingList = Object.entries(s.ingBreakdown || {})
+          .map(([k, v]) => `${esc(k)}: <b>${fmt(v, 0)} kg</b>`).join(" • ");
+        const archDate = arch.archivedAt ? new Date(arch.archivedAt).toLocaleDateString("hu-HU") : "";
+        const netColor = (s.netBalanceFt || 0) >= 0 ? "var(--green)" : "var(--red)";
+
+        return `<div class="archive-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <div>
+              <h3 style="margin:0; color:var(--green-dark);">📁 ${arch.year}. év – Lezárt összefoglaló</h3>
+              <span class="hint">Archiválva: ${archDate}</span>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-sm" onclick="openArchivedYearAsActive(${arch.year})" title="Állomány megnyitása megtekintésre">👁️ Megnyitás</button>
+              <button class="btn btn-danger" onclick="deleteArchive(${idx})">✕</button>
+            </div>
+          </div>
+
+          <div class="stat-list">
+            <div class="stat-box"><small>Állomány / Abrakigény</small><strong>${fmt(s.totalHead,0)} db | ${fmt(s.yrGrain,0)} kg</strong></div>
+            <div class="stat-box"><small>Éves szálasigény</small><strong>${fmt(s.yrForage,0)} kg</strong></div>
+            <div class="stat-box"><small>Értékesítési bevétel (${s.salesCount || 0} tétel)</small><strong>${fmt(s.salesRevFt,0)} Ft</strong></div>
+            <div class="stat-box"><small>Összes beszerzés (tak./kert/feld.)</small><strong>${fmt(s.totalExpensesFt,0)} Ft</strong></div>
+            <div class="stat-box"><small>Éves egyenleg (Bevétel − Beszerzés)</small><strong style="color:${netColor};">${fmt(s.netBalanceFt,0)} Ft</strong></div>
+            <div class="stat-box"><small>Feldolgozás</small><strong>${s.procBatchCount || 0} tétel (${fmt(s.procMilkL,1)} L tej)</strong></div>
+          </div>
+
+          <div style="font-size:0.82rem; margin:8px 0;">
+            <b>🥛 Termelés (${s.prodDays || 0} nap):</b>
+            <ul style="margin:4px 0 8px 18px; padding:0;">${prodList}</ul>
+            <b>🧺 Szüret:</b>
+            <ul style="margin:4px 0 8px 18px; padding:0;">${harvList}</ul>
+          </div>
+
+          <details style="margin-top:8px;">
+            <summary style="cursor:pointer; font-size:0.82rem; font-weight:600; color:var(--slate);">Éves takarmány-megoszlás és állatcsoportok (${(arch.animalsSnapshot || []).length} sor)</summary>
+            <p class="hint" style="margin:6px 0;">${ingList || "—"}</p>
+            <ul style="margin:4px 0 0 18px; padding:0; font-size:0.8rem;">
+              ${(arch.animalsSnapshot || []).map(a => `<li>${esc(a.species)} – <b>${esc(a.name)}</b> (${esc(a.stage)}, ${a.count} db, ${a.from} – ${a.to})</li>`).join("")}
+            </ul>
+          </details>
+
+          <div style="margin-top:10px;">
+            <label class="hint" style="display:block; margin-bottom:3px;">Évértékelő megjegyzés:</label>
+            <input type="text" value="${esc(arch.note)}" placeholder="Pl. Aszályos nyár, új tehén érkezett decemberben..." onchange="state.archives[${idx}].note=this.value;scheduleSave();" />
+          </div>
+        </div>`;
+      }).join("")
+    : `<div class="card"><p class="hint" style="margin:0;">Még nincs archivált év. Ha elindul az új év, kattints az <b>Áttekintés</b> vagy a <b>Tervező</b> fülön a <b>🚀 Tervező élesítése</b> gombra — ekkor a lezárt év automatikusan ide kerül teljes összefoglalóval.</p></div>`;
+
+  document.getElementById("archiveContent").innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <h2>🗄️ Éves Archívum és Évváltás</h2>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button class="btn" onclick="archiveCurrentYearOnly()">💾 ${state.activeYear} pillanatnyi összefoglaló mentése</button>
+          <button class="btn btn-amber" onclick="promotePlanYear()">🚀 ${state.planYear} Tervező élesítése (${state.activeYear} → Archívum)</button>
+        </div>
+      </div>
+      <p class="hint" style="margin-top:0;">Itt tárolódik minden lezárt év statisztikája (takarmányigény, termelés, szüret, feldolgozás, bevételek és beszerzések). Bármelyik archivált év állományát újra megnyithatod a <b>👁️ Megnyitás</b> gombbal.</p>
+    </div>
+    <div class="archive-grid">${cardsHtml}</div>
+  `;
+}
+
+function openArchivedYearAsActive(yr) {
+  state.activeYear = yr;
+  ensureAnimalsYear(state, yr);
+  scheduleSave();
+  renderAll();
+  switchTab("livestock");
+  switchSub("livestock", "ls-active");
+}
+
+function deleteArchive(idx) {
+  const arch = state.archives[idx];
+  if (!confirm(`Biztosan törlöd a(z) ${arch.year}. évi archív összefoglalót? (A tényleges naplóadatok nem törlődnek.)`)) return;
+  state.archives.splice(idx, 1);
+  scheduleSave();
+  renderArchive();
+}
+
+// ============================================================================
+// NAVIGATION & CLOUD MODAL
+// ============================================================================
+function switchTab(tabId) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tabId));
+}
+
+function switchSub(parentTab, subId) {
+  const parent = document.getElementById("tab-" + parentTab);
+  parent.querySelectorAll(".sub-btn").forEach(b => b.classList.toggle("active", b.dataset.sub === subId));
+  parent.querySelectorAll(".sub-panel").forEach(p => p.style.display = (p.id === subId ? "block" : "none"));
+}
+
+function openCloudModal() {
+  document.getElementById("scriptUrlInput").value = scriptUrl;
+  const st = document.getElementById("modalStatus");
+  st.className = "status-msg";
+  document.getElementById("cloudModal").classList.add("open");
+}
+
+function closeCloudModal() {
+  document.getElementById("cloudModal").classList.remove("open");
+}
+
+async function saveAndTestCloud() {
+  const url = document.getElementById("scriptUrlInput").value.trim();
+  const st = document.getElementById("modalStatus");
+  if (!url.startsWith("https://script.google.com/") || !url.endsWith("/exec")) {
+    st.className = "status-msg show err";
+    st.textContent = "Hibás link formátum! A linknek https://script.google.com/... kezdetűnek és /exec végűnek kell lennie.";
+    return;
+  }
+
+  st.className = "status-msg show ok";
+  st.textContent = "Kapcsolat tesztelése...";
+
+  try {
+    const getRes = await fetch(url);
+    const remote = await getRes.json();
+
+    scriptUrl = url;
+    localStorage.setItem("tanya_script_url", scriptUrl);
+
+    if (isValidRemoteState(remote)) {
+      state = migrateState(remote);
+      localStorage.setItem("tanya_state_v2", JSON.stringify(state));
+      renderAll();
+      st.className = "status-msg show ok";
+      st.textContent = "Sikeres csatlakozás! A Google Táblázatban lévő adatok betöltve és frissítve.";
+    } else {
+      const postRes = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(state)
+      });
+      const pData = await postRes.json();
+      if (pData && pData.status === "ok") {
+        st.className = "status-msg show ok";
+        st.textContent = "Sikeres csatlakozás! Az adatbázis feltöltve a Google Táblázatodba, innentől automatikusan ment.";
+      } else {
+        throw new Error(pData.message || "Ismeretlen válasz");
+      }
+    }
+    setSyncBadge("connected", "🟢 Felhő szinkron aktív");
+  } catch (err) {
+    st.className = "status-msg show err";
+    st.textContent = "Nem sikerült kapcsolódni: ellenőrizd, hogy a közzétételnél a 'Hozzáféréssel rendelkezők: Bárki' opciót választottad-e! (" + err.message + ")";
+    setSyncBadge("error", "🔴 Szinkron hiba");
+  }
+}
+
+function disconnectCloud() {
+  scriptUrl = "";
+  localStorage.removeItem("tanya_script_url");
+  document.getElementById("scriptUrlInput").value = "";
+  setSyncBadge("", "⚪ Helyi mód (Felhő beállítás)");
+  closeCloudModal();
+}
+
+function copyScriptCode() {
+  navigator.clipboard.writeText(APPS_SCRIPT_SOURCE).then(() => {
+    alert("Az Apps Script kód a vágólapra másolva! Illeszd be a Google Táblázat Bővítmények → Apps Script ablakába.");
+  });
+}
+
+function copyShareLink() {
+  if (!scriptUrl) {
+    alert("Előbb állítsd be a Google Táblázat linket!");
+    openCloudModal();
+    return;
+  }
+  const base = window.location.origin + window.location.pathname;
+  const full = base + "?url=" + encodeURIComponent(scriptUrl);
+  navigator.clipboard.writeText(full).then(() => {
+    alert("A kész, összekapcsolt link a vágólapra másolva! Ha ezt megnyitod a másik telefonon, azonnal csatlakozik ugyanehhez a Google Táblázathoz.");
+  });
+}
+
+function exportJson() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "tanyasi_gazdasagiranyito_mentes_" + new Date().toISOString().slice(0, 10) + ".json";
+  a.click();
+}
+
+function importJson(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (!isValidRemoteState(parsed)) throw new Error("Érvénytelen fájlformátum");
+      state = migrateState(parsed);
+      scheduleSave();
+      renderAll();
+      alert("A mentés sikeresen visszatöltve!");
+    } catch (e) {
+      alert("Hiba a fájl beolvasásakor: " + e.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+function resetDefaults() {
+  if (!confirm("Biztosan visszaállítod az alapértelmezett mintaadatokat?")) return;
+  state = getDefaultState();
+  scheduleSave();
+  renderAll();
+}
+
+// Init
+initStorage();
+renderAll();
+if (scriptUrl) {
+  setSyncBadge("connected", "🟢 Felhő szinkron aktív");
+  manualPull(true);
+} else {
+  setSyncBadge("", "⚪ Helyi mód (Felhő beállítás)");
+}
+</script>
+</body>
+</html>
